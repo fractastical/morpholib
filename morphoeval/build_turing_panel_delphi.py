@@ -142,7 +142,7 @@ def build_nanopub(row: dict, prov_manifest: dict) -> str:
     asrt.add((claim, DCTERMS.subject, report)); asrt.add((claim, PK.weightOfEvidence, D(round(pooled["posterior_percent"] / 100, 4))))
     asrt.add((claim, PK.context, L(f"tool_route: {p['tool_route']} | deciding_data: {p['deciding_data']} | prior_attempts: {p['prior_attempts']}")))
     for doi in p["papers"]:
-        asrt.add((claim, PK.derivedFromPaper, URIRef(f"https://doi.org/{doi}")))
+        asrt.add((claim, PROV.wasDerivedFrom, URIRef(f"https://doi.org/{doi}")))
     asrt.add((hyp, RDF.type, PK.TestableHypothesis)); asrt.add((hyp, RDFS.label, L(p["hypothesis"])))
     asrt.add((hyp, PK.hasPriorProbability, D(PRIOR_PERCENT / 100))); asrt.add((hyp, PK.hasResolvability, D(round(rp["mean"] / 100, 4))))
 
@@ -158,12 +158,17 @@ def build_nanopub(row: dict, prov_manifest: dict) -> str:
     asrt.add((a_pool, PK.hasProbability, D(round(pooled["posterior_percent"] / 100, 4))))
     asrt.add((a_pool, PK.hasVerdict, L(f"POOLED_{pooled['classification'].upper()}")))
     for aid, v in row["assessors"].items():
+        # Project Delphi 2.0 (#23): prov:SoftwareAgent (panel assessor configuration) -> pk:usesModel -> pk:LanguageModel.
+        agent = PKR[f"agent/{PANEL_ID}-{aid}"]
         model = PKR[f"model/{aid}"]
-        asrt.add((model, RDF.type, PK.Model)); asrt.add((model, RDFS.label, L(f"{v['label']} ({v['provider']})")))
-        asrt.add((model, DCTERMS.identifier, L(aid))); asrt.add((model, PROV.actedOnBehalfOf, ORCID))
+        asrt.add((agent, RDF.type, PROV.SoftwareAgent))
+        asrt.add((agent, RDFS.label, L(f"{v['label']} ({v['provider']}; blinded Delphi panel assessor)")))
+        asrt.add((agent, PROV.actedOnBehalfOf, ORCID)); asrt.add((agent, PK.usesModel, model))
+        asrt.add((model, RDF.type, PK.LanguageModel)); asrt.add((model, RDFS.label, L(f"{v['label']} ({v['provider']})")))
+        asrt.add((model, DCTERMS.identifier, L(aid)))
         a_v = PKR[f"assessment/{cid}-viability-{aid}"]; a_r = PKR[f"assessment/{cid}-resolvability-{aid}"]
         asrt.add((claim, PK.hasAssessment, a_v)); asrt.add((hyp, PK.hasAssessment, a_v)); asrt.add((claim, PK.hasAssessment, a_r))
-        asrt.add((a_v, RDF.type, PK.BayesianAssessment)); asrt.add((a_v, PROV.wasAttributedTo, model))
+        asrt.add((a_v, RDF.type, PK.BayesianAssessment)); asrt.add((a_v, PROV.wasAttributedTo, agent))
         asrt.add((a_v, RDFS.label, L(f"{p['id']} viability {v['posterior_percent']}% — {v['label']}")))
         asrt.add((a_v, PK.calibrationMethod, L(f"Blinded signed deciban ledger, prior {PRIOR_PERCENT:g}%, |item| <= 5 dB, |net| <= 12 dB (panel INSTRUCTIONS.md)")))
         asrt.add((a_v, PK.evaluatesHypothesis, hyp))
@@ -174,7 +179,7 @@ def build_nanopub(row: dict, prov_manifest: dict) -> str:
         asrt.add((a_v, PK.weightOfEvidenceDeciban, D(v["net_db"]))); asrt.add((a_v, PK.bayesFactor, D(round(10 ** (v["net_db"] / 10), 4))))
         asrt.add((a_v, PK.hasProbability, D(round(v["posterior_percent"] / 100, 4)))); asrt.add((a_v, PK.hasConfidence, D(v["confidence"])))
         asrt.add((a_v, PK.hasVerdict, L(v["verdict"])))
-        asrt.add((a_r, RDF.type, PK.LLMClaimAssessment)); asrt.add((a_r, PK.assessedBy, model))
+        asrt.add((a_r, RDF.type, PK.LLMClaimAssessment)); asrt.add((a_r, PROV.wasAttributedTo, agent))
         asrt.add((a_r, RDFS.label, L(f"{p['id']} resolvability {v['resolvability']}/100 — {v['label']}")))
         asrt.add((a_r, DCTERMS.date, Literal(DATE, datatype=XSD.date)))
         asrt.add((a_r, DCTERMS.description, L("Deterministic Problem-Scout rubric (morphoeval/problem_scout_100.py RUBRIC); total recomputed from factor scores by the aggregator; an uncalibrated rubric score, not a probability.")))
@@ -185,7 +190,7 @@ def build_nanopub(row: dict, prov_manifest: dict) -> str:
 
     prov_g.add((SUB.assertion, PROV.wasAttributedTo, ORCID)); prov_g.add((SUB.assertion, PROV.wasAttributedTo, panel_agent))
     for aid in row["assessors"]:
-        prov_g.add((SUB.assertion, PROV.wasAttributedTo, PKR[f"model/{aid}"]))
+        prov_g.add((SUB.assertion, PROV.wasAttributedTo, PKR[f"agent/{PANEL_ID}-{aid}"]))
     for doi in p["papers"]:
         u = URIRef(f"https://doi.org/{doi}"); yr, title = PAPERS[doi]
         prov_g.add((SUB.assertion, PROV.wasDerivedFrom, u)); prov_g.add((u, DCTERMS.title, L(title))); prov_g.add((u, DCTERMS.date, Literal(str(yr), datatype=XSD.gYear)))

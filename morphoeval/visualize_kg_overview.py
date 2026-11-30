@@ -352,7 +352,7 @@ def render_kg_overview(m: dict[str, Any], out_path: Path) -> None:
         ("pk:Concept / skos:Concept\n(574 Math Laws + 1 Root)", m["subjects_by_class"].get("Concept", 0), "#f59e0b"),
         ("pk:Claim\n(121 Head Simulation Claims)", m["subjects_by_class"].get("Claim", 0), "#22c55e"),
         ("schema:SoftwareSourceCode\n(Commit-Pinned Python & Lean 4)", m["subjects_by_class"].get("SoftwareSourceCode", 0), "#ec4899"),
-        ("pk:SpeciesTaxon & pk:Model\n(53 Taxa + 5 Assessor LLMs)", m["subjects_by_class"].get("SpeciesTaxon", 0) + m["subjects_by_class"].get("Model", 0), "#eab308"),
+        ("pk:SpeciesTaxon & pk:LanguageModel\n(Taxa + Assessor Models)", m["subjects_by_class"].get("SpeciesTaxon", 0) + m["subjects_by_class"].get("Model", 0) + m["subjects_by_class"].get("LanguageModel", 0), "#eab308"),
     ]
     ya = np.arange(len(cls_items))
     vals_a = [c[1] for c in cls_items]
