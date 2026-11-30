@@ -1,6 +1,6 @@
 # MorphoEval report — audit `2026-10-24-levin-youtube-channel-math-audit`
 
-Rubric **0.1.0** · checkpoint `a2201fd3` · assessor `pkr:model/gemini-4-argon` (pk:LLMClaimAssessment) · tracked in —
+Rubric **0.1.0** · checkpoint `1969a7ea` · assessor `pkr:model/gemini-4-argon` (pk:LLMClaimAssessment) · tracked in —
 
 Scores are **uncalibrated criterion-referenced rubric ratings on 0–100** (not calibrated probabilities; `pk:hasScore` = score/100 and `pk:weightOfEvidence` = overall/100 are unit-interval rescalings for the Project Delphi rubric-assessment template). Faithfulness (weight 70) is decomposed into **Model Impl.** (weight 30: `model-fidelity` + `parameter-expressivity`) and **Bio. Val.** (weight 40: `specimen-match` + `morphometric-validation`). When a dimension is flagged `not_applicable`, **Overall (app.)** renormalises weights over applicable dimensions (mathematically neutral), whereas **Overall (pad.)** substitutes 50 (shrinking the weighted average toward 50). Unevaluated scripts carry no nanopubs yet.
 
