@@ -57,9 +57,13 @@ on:
         default: false
         type: boolean
 
-  # Runs automatically in the cloud on a recurring schedule while laptop is asleep
-  schedule:
-    - cron: "0 */4 * * *"
+  # PAUSED (2026-11-30): 4-hourly cron disabled to stop recurring CI failures on `main`.
+  # Recent scheduled runs fail during `python3 morphoeval/math_kg.py --build` with
+  # `KeyError: 'role'` at `morphoeval/math_kg.py:1053` (missing equation metadata in
+  # `morphoeval/math_kg_loops/*.yaml`), burning Actions minutes 6x/day.
+  # Trigger manually via `workflow_dispatch` once `math_kg.py` is fixed.
+  # schedule:
+  #   - cron: "0 */4 * * *"
 
 permissions:
   contents: write
