@@ -1,0 +1,791 @@
+{
+ "model": "zhang-adaptive-abiraterone",
+ "built_by": "datasets/zhang-adaptive-abiraterone/build_reference.py",
+ "kinds": "measured = observed in patients and reported by the paper; simulated-by-authors = output of the authors' model as printed in their paper; assumed-by-authors / fitted-by-authors = parameter values of the papers; none of the numbers below was computed by the model built here",
+ "clinical_2022": {
+  "median_ttp_adaptive_months": {
+   "value": 33.5,
+   "unit": "months",
+   "n": 17,
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2022-abiraterone-pilot.txt lines 19 and 74",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-08",
+   "kind": "measured (Kaplan-Meier median as reported; non-randomized comparison)"
+  },
+  "median_ttp_soc_months": {
+   "value": 14.3,
+   "unit": "months",
+   "n": 16,
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2022-abiraterone-pilot.txt lines 19 and 74",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-08",
+   "kind": "measured (as reported; comparison group from chart review)"
+  },
+  "ttp_ratio": {
+   "value": 2.3427,
+   "unit": "ratio",
+   "source": "33.5 / 14.3 from the two medians above",
+   "kind": "derived from measured"
+  },
+  "fraction_time_off_drug_A": {
+   "value": 0.46,
+   "unit": "fraction of time on trial",
+   "n": 17,
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2022-abiraterone-pilot.txt line 19 (abstract) and line 75",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-11",
+   "kind": "measured, as reported"
+  },
+  "fraction_time_off_drug_B": {
+   "value": 0.54,
+   "unit": "fraction of time on trial",
+   "n": 17,
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2022-abiraterone-pilot.txt line 102",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-11",
+   "kind": "measured, as reported; contradicts lines 19 and 75 of the same text; neither value is chosen here"
+  },
+  "four_on_study_range_months": {
+   "value": [
+    52,
+    69
+   ],
+   "unit": "months",
+   "n": 4,
+   "source": "PMC9239688 XML, Figure 1 caption (the body text gives 53-70)",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-10",
+   "kind": "measured"
+  }
+ },
+ "clinical_2017": {
+  "cumulative_dose_fraction": {
+   "value": 0.47,
+   "unit": "fraction of standard dosing",
+   "n": 11,
+   "source": "PMC5703947 XML Tab2, last row; claim-sources/cancer-cell-cooperation/inputs/text/therapy-2017-abiraterone-first-report.txt lines 9 and 40",
+   "claim": "cancer-therapy-2017-abiraterone-first-report-06",
+   "kind": "measured (interim)"
+  },
+  "dose_pct_per_patient": {
+   "value": {
+    "1001": 62.0,
+    "1002": 55.0,
+    "1003": 42.0,
+    "1005": 87.0,
+    "1006": 23.0,
+    "1007": 21.0,
+    "1009": 53.0,
+    "1010": 45.0,
+    "1011": 53.0,
+    "1012": 21.0,
+    "1014": 52.0
+   },
+   "unit": "% of standard dose",
+   "n": 11,
+   "source": "PMC5703947 XML Tab2",
+   "kind": "measured (interim)"
+  },
+  "cycle_length_range": {
+   "value": "3 months to more than 1 year",
+   "lower_bound_days": 91,
+   "unit": "days (lower bound = 3 months, rounded down from 3 x 30.4375)",
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2017-abiraterone-first-report.txt line 39",
+   "kind": "measured (interim, range only)"
+  }
+ },
+ "model_2017": {
+  "table1": {
+   "value": {
+    "patient1": {
+     "MTD": {
+      "t5": 3950.0,
+      "t90": 4621.0,
+      "t90_text": "4621",
+      "dose_pct": 100.0,
+      "dose_text": "100%"
+     },
+     "Metronomic": {
+      "t5": 4556.0,
+      "t90": 4950.0,
+      "t90_text": "4950",
+      "dose_pct": 24.1,
+      "dose_text": "24.1%"
+     },
+     "Adaptive": {
+      "t5": 8557.0,
+      "t90": null,
+      "t90_text": "Indefinite",
+      "dose_pct": 1.0,
+      "dose_text": "1.0%"
+     }
+    },
+    "patient2": {
+     "MTD": {
+      "t5": 323.0,
+      "t90": 784.0,
+      "t90_text": "784",
+      "dose_pct": 100.0,
+      "dose_text": "100%"
+     },
+     "Metronomic": {
+      "t5": 323.0,
+      "t90": 784.0,
+      "t90_text": "784",
+      "dose_pct": 24.1,
+      "dose_text": "24.1%"
+     },
+     "Adaptive": {
+      "t5": 323.0,
+      "t90": null,
+      "t90_text": "Indefinite",
+      "dose_pct": 1.0,
+      "dose_text": "< 1.0%"
+     }
+    }
+   },
+   "unit": "simulation steps; % of continuous dose",
+   "source": "PMC5703947 XML table-wrap Tab1",
+   "kind": "simulated-by-authors"
+  },
+  "table3_patient1": {
+   "value": [
+    [
+     1.0,
+     0.7,
+     0.8
+    ],
+    [
+     0.4,
+     1.0,
+     0.5
+    ],
+    [
+     0.6,
+     0.9,
+     1.0
+    ]
+   ],
+   "unit": "dimensionless; rows = affected type, columns = acting type, order T+, TP, T-",
+   "source": "PMC5703947 XML table-wrap Tab3",
+   "claim": "cancer-therapy-2017-abiraterone-first-report-05",
+   "kind": "assumed-by-authors"
+  },
+  "table3_patient2": {
+   "value": [
+    [
+     1.0,
+     0.6,
+     0.8
+    ],
+    [
+     0.4,
+     1.0,
+     0.7
+    ],
+    [
+     0.5,
+     0.9,
+     1.0
+    ]
+   ],
+   "unit": "dimensionless",
+   "source": "PMC5703947 XML table-wrap Tab3",
+   "kind": "assumed-by-authors"
+  },
+  "orderings": {
+   "value": 22,
+   "classes": {
+    "no_Tminus": 12,
+    "low_Tminus": 4,
+    "Tminus_at_least_20pct": 6
+   },
+   "unit": "count of rank orderings",
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2017-abiraterone-first-report.txt lines 71-74",
+   "kind": "stated by the paper (a count over its own model)"
+  },
+  "growth_rates_per_day": {
+   "value": [
+    0.278,
+    0.355,
+    0.665
+   ],
+   "unit": "per day, before the paper's scaling 'to 10%'",
+   "source": "PMC5703947 XML inline-formula IEq1; claim-sources/cancer-cell-cooperation/inputs/text/therapy-2017-abiraterone-first-report.txt line 66",
+   "kind": "assumed-by-authors (cell-line doubling times)"
+  }
+ },
+ "model_2022": {
+  "r_S": {
+   "value": 0.0156,
+   "unit": "per day",
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2022-abiraterone-pilot.txt line 92",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-15",
+   "kind": "estimated-by-authors from PSA"
+  },
+  "r_R": {
+   "value": 0.0091,
+   "unit": "per day",
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2022-abiraterone-pilot.txt line 92",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-15",
+   "kind": "estimated-by-authors from PSA"
+  },
+  "alpha_RS": {
+   "value": 6,
+   "unit": "dimensionless",
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2022-abiraterone-pilot.txt line 93; PMC9239688 XML Appendix 2",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-16",
+   "kind": "fitted-by-authors"
+  },
+  "beta_SC": {
+   "value": 8,
+   "unit": "dimensionless",
+   "source": "PMC9239688 XML Appendix 2",
+   "kind": "fitted-by-authors"
+  },
+  "appendix2_table3": {
+   "value": {
+    "P1001": {
+     "xS0": 86.74,
+     "xR0": 1.0,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1002": {
+     "xS0": 165.99,
+     "xR0": 24.67,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1003": {
+     "xS0": 10000.0,
+     "xR0": 124.98,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1004": {
+     "xS0": 19.9,
+     "xR0": 400.57,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1005": {
+     "xS0": 802.2,
+     "xR0": 12.31,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1006": {
+     "xS0": 102.28,
+     "xR0": 174.59,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1007": {
+     "xS0": 253.07,
+     "xR0": 149.12,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1009": {
+     "xS0": 20.41,
+     "xR0": 23.61,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1010": {
+     "xS0": 196.09,
+     "xR0": 1001.19,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1011": {
+     "xS0": 29.19,
+     "xR0": 6.31,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1012": {
+     "xS0": 567.6,
+     "xR0": 663.13,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1014": {
+     "xS0": 1640.76,
+     "xR0": 273.61,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1015": {
+     "xS0": 126.13,
+     "xR0": 6.38,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1016": {
+     "xS0": 4589.21,
+     "xR0": 4078.11,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1017": {
+     "xS0": 6035.16,
+     "xR0": 4060.25,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1018": {
+     "xS0": 1495.72,
+     "xR0": 318.18,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "P1020": {
+     "xS0": 2061.34,
+     "xR0": 477.07,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C001": {
+     "xS0": 111.7,
+     "xR0": 19.46,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C002": {
+     "xS0": 1867.68,
+     "xR0": 1.0,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C003": {
+     "xS0": 61.96,
+     "xR0": 5.81,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C004": {
+     "xS0": 110.57,
+     "xR0": 156.36,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C005": {
+     "xS0": 66.07,
+     "xR0": 127.48,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C006": {
+     "xS0": 1226.45,
+     "xR0": 25.31,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C007": {
+     "xS0": 1740.08,
+     "xR0": 1325.03,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C008": {
+     "xS0": 4362.58,
+     "xR0": 24.08,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C009": {
+     "xS0": 148.3,
+     "xR0": 936.54,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C010": {
+     "xS0": 273.95,
+     "xR0": 798.61,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C011": {
+     "xS0": 19.85,
+     "xR0": 129.22,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C012": {
+     "xS0": 2148.71,
+     "xR0": 301.47,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C013": {
+     "xS0": 165.2,
+     "xR0": 31.48,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C014": {
+     "xS0": 13.57,
+     "xR0": 5.09,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    },
+    "C015": {
+     "xS0": 1211.43,
+     "xR0": 483.69,
+     "alpha_RS": 6.0,
+     "beta_SC": 8.0
+    }
+   },
+   "unit": "cells, model units",
+   "n": 32,
+   "source": "PMC9239688 XML table-wrap app2table3",
+   "kind": "fitted-by-authors"
+  },
+  "appendix2_table4": {
+   "value": {
+    "P1001": {
+     "xS_tABI": 2158.32,
+     "xR_tABI": 52.35,
+     "xR_over_xS_pct": 2.43,
+     "ttp_months": 30.6
+    },
+    "P1003": {
+     "xS_tABI": 5782.98,
+     "xR_tABI": 105.32,
+     "xR_over_xS_pct": 1.82,
+     "ttp_months": 53.1
+    },
+    "P1004": {
+     "xS_tABI": 3475.7,
+     "xR_tABI": 1621.81,
+     "xR_over_xS_pct": 46.66,
+     "ttp_months": 11.0
+    },
+    "P1005": {
+     "xS_tABI": 4407.49,
+     "xR_tABI": 7.77,
+     "xR_over_xS_pct": 0.18,
+     "ttp_months": 38.0
+    },
+    "P1006": {
+     "xS_tABI": 2483.02,
+     "xR_tABI": 603.8,
+     "xR_over_xS_pct": 24.32,
+     "ttp_months": 42.8
+    },
+    "P1007": {
+     "xS_tABI": 3503.41,
+     "xR_tABI": 203.61,
+     "xR_over_xS_pct": 5.81,
+     "ttp_months": 30.1
+    },
+    "P1009": {
+     "xS_tABI": 2830.43,
+     "xR_tABI": 156.89,
+     "xR_over_xS_pct": 5.54,
+     "ttp_months": 17.0
+    },
+    "P1010": {
+     "xS_tABI": 2407.93,
+     "xR_tABI": 1765.24,
+     "xR_over_xS_pct": 73.31,
+     "ttp_months": 10.7
+    },
+    "P1011": {
+     "xS_tABI": 3285.31,
+     "xR_tABI": 26.37,
+     "xR_over_xS_pct": 0.8,
+     "ttp_months": 25.4
+    },
+    "P1012": {
+     "xS_tABI": 2530.65,
+     "xR_tABI": 706.23,
+     "xR_over_xS_pct": 27.91,
+     "ttp_months": 54.0
+    },
+    "P1014": {
+     "xS_tABI": 4708.02,
+     "xR_tABI": 127.91,
+     "xR_over_xS_pct": 2.72,
+     "ttp_months": 50.0
+    },
+    "P1015": {
+     "xS_tABI": 3757.24,
+     "xR_tABI": 23.55,
+     "xR_over_xS_pct": 0.63,
+     "ttp_months": 20.4
+    },
+    "P1016": {
+     "xS_tABI": 6418.04,
+     "xR_tABI": 678.74,
+     "xR_over_xS_pct": 10.58,
+     "ttp_months": 31.4
+    },
+    "P1017": {
+     "xS_tABI": 7268.07,
+     "xR_tABI": 557.3,
+     "xR_over_xS_pct": 7.67,
+     "ttp_months": 35.5
+    },
+    "P1018": {
+     "xS_tABI": 1887.88,
+     "xR_tABI": 315.85,
+     "xR_over_xS_pct": 16.73,
+     "ttp_months": 10.8
+    },
+    "P1020": {
+     "xS_tABI": 3534.42,
+     "xR_tABI": 346.12,
+     "xR_over_xS_pct": 9.79,
+     "ttp_months": 23.0
+    },
+    "C001": {
+     "xS_tABI": 2250.42,
+     "xR_tABI": 136.14,
+     "xR_over_xS_pct": 6.05,
+     "ttp_months": 9.0
+    },
+    "C002": {
+     "xS_tABI": 1867.68,
+     "xR_tABI": 1.0,
+     "xR_over_xS_pct": 0.05,
+     "ttp_months": 26.0
+    },
+    "C003": {
+     "xS_tABI": 1976.15,
+     "xR_tABI": 32.96,
+     "xR_over_xS_pct": 1.67,
+     "ttp_months": 15.0
+    },
+    "C004": {
+     "xS_tABI": 2435.97,
+     "xR_tABI": 617.06,
+     "xR_over_xS_pct": 25.33,
+     "ttp_months": 4.2
+    },
+    "C005": {
+     "xS_tABI": 2696.58,
+     "xR_tABI": 600.39,
+     "xR_over_xS_pct": 22.26,
+     "ttp_months": 7.0
+    },
+    "C006": {
+     "xS_tABI": 1998.86,
+     "xR_tABI": 25.7,
+     "xR_over_xS_pct": 1.29,
+     "ttp_months": 17.7
+    },
+    "C007": {
+     "xS_tABI": 6552.52,
+     "xR_tABI": 166.29,
+     "xR_over_xS_pct": 2.54,
+     "ttp_months": 17.3
+    },
+    "C008": {
+     "xS_tABI": 4362.58,
+     "xR_tABI": 24.08,
+     "xR_over_xS_pct": 0.55,
+     "ttp_months": 19.6
+    },
+    "C009": {
+     "xS_tABI": 4545.92,
+     "xR_tABI": 787.31,
+     "xR_over_xS_pct": 17.32,
+     "ttp_months": 6.5
+    },
+    "C010": {
+     "xS_tABI": 4951.79,
+     "xR_tABI": 472.52,
+     "xR_over_xS_pct": 9.54,
+     "ttp_months": 9.0
+    },
+    "C011": {
+     "xS_tABI": 2953.6,
+     "xR_tABI": 772.31,
+     "xR_over_xS_pct": 26.15,
+     "ttp_months": 4.0
+    },
+    "C012": {
+     "xS_tABI": 7754.85,
+     "xR_tABI": 15.28,
+     "xR_over_xS_pct": 0.2,
+     "ttp_months": 25.0
+    },
+    "C013": {
+     "xS_tABI": 2113.11,
+     "xR_tABI": 72.78,
+     "xR_over_xS_pct": 3.44,
+     "ttp_months": 13.8
+    },
+    "C014": {
+     "xS_tABI": 2645.67,
+     "xR_tABI": 44.98,
+     "xR_over_xS_pct": 1.7,
+     "ttp_months": 14.8
+    },
+    "C015": {
+     "xS_tABI": 2356.24,
+     "xR_tABI": 683.69,
+     "xR_over_xS_pct": 29.02,
+     "ttp_months": 3.2
+    }
+   },
+   "unit": "cells (model units); %; months",
+   "n": 31,
+   "source": "PMC9239688 XML table-wrap app2table4",
+   "kind": "fitted-by-authors (populations); measured (ttp_months, clinical time to progression; no censoring flag in the table)"
+  },
+  "km_plot_trial": {
+   "value": {
+    "control": [
+     [
+      6.5,
+      0
+     ],
+     [
+      3.2,
+      0
+     ],
+     [
+      32.0,
+      0
+     ],
+     [
+      9.0,
+      0
+     ],
+     [
+      26.0,
+      0
+     ],
+     [
+      15.0,
+      0
+     ],
+     [
+      25.0,
+      0
+     ],
+     [
+      19.6,
+      0
+     ],
+     [
+      4.0,
+      0
+     ],
+     [
+      14.8,
+      0
+     ],
+     [
+      9.0,
+      0
+     ],
+     [
+      17.3,
+      0
+     ],
+     [
+      13.8,
+      0
+     ],
+     [
+      17.7,
+      0
+     ],
+     [
+      7.0,
+      0
+     ],
+     [
+      4.2,
+      0
+     ]
+    ],
+    "adaptive": [
+     [
+      30.6,
+      0
+     ],
+     [
+      53.1,
+      0
+     ],
+     [
+      11.0,
+      0
+     ],
+     [
+      38.0,
+      0
+     ],
+     [
+      42.8,
+      0
+     ],
+     [
+      30.1,
+      0
+     ],
+     [
+      17.0,
+      0
+     ],
+     [
+      10.7,
+      0
+     ],
+     [
+      54.0,
+      1
+     ],
+     [
+      25.4,
+      0
+     ],
+     [
+      50.0,
+      1
+     ],
+     [
+      20.4,
+      0
+     ],
+     [
+      31.4,
+      0
+     ],
+     [
+      35.5,
+      1
+     ],
+     [
+      10.8,
+      0
+     ],
+     [
+      23.0,
+      1
+     ]
+    ]
+   },
+   "unit": "[months, flag]; in the authors' kmplot convention the flag 1 marks a censored time",
+   "n": {
+    "control": 16,
+    "adaptive": 16
+   },
+   "source": "deposited/KMPlotTrial.m (MIT), arrays `control` and `adaptive`; values are in the file's order, not labelled by patient",
+   "kind": "measured"
+  },
+  "statement_line_93": {
+   "value": "after 3-4 consecutive optimal cycles the resistant population approaches extinction with a ratio of 6; not with the pre-trial ratio of about 2",
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2022-abiraterone-pilot.txt line 93",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-17",
+   "kind": "simulated-by-authors (statement)"
+  },
+  "statement_line_103": {
+   "value": "every standard-of-care patient would have benefited from adaptive dosing",
+   "source": "claim-sources/cancer-cell-cooperation/inputs/text/therapy-2022-abiraterone-pilot.txt line 103",
+   "claim": "cancer-therapy-2022-abiraterone-pilot-20",
+   "kind": "simulated-by-authors (statement)"
+  }
+ }
+}

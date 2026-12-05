@@ -1,0 +1,69 @@
+[
+ {
+  "id": "dev-01",
+  "what": "The run was interrupted by a machine restart between writing the Lean file and the first registry dry run. Working files kept in /tmp were lost (the first dry-run output and an unhashed copy of the Law and Levin 2015 full text).",
+  "what_changed": "The Law and Levin text was fetched again through build/q.py (2026-12-05T15:59:27Z, 179137 bytes, sha256 in SOURCES.json) and kept in models/bistable-vmem-normalization/scratch/. The dry run was started again. No simulation had run before the restart, so no result was seen before or between.",
+  "affects_criteria": "none"
+ },
+ {
+  "id": "dev-02",
+  "what": "The pre-registration fixes the spheroid as 'a close-packed ball of radius 5.3, N is whatever the generator gives'. The generator gives N = 935 cells; my notes before the first run guessed about 880.",
+  "what_changed": "Nothing in the criteria. The mid-size patch round(N/16) is 58 cells. The private library's fixture has 859 cells, so the precedent comparison X1 is between spheroids of 935 and 859 cells.",
+  "affects_criteria": "V5, V7, X1 and the ensemble use N = 935; no criterion was edited"
+ },
+ {
+  "id": "dev-03",
+  "what": "V4 on the close-packed ball of radius 16: the bisection for the critical patch size stops when the bracket is narrower than 1% of n (option --nc-rel-tol 0.01) instead of at one cell, and starts from a bracket of one eighth to three times the theoretical size. The sheet bisections also start from a bracket around the theoretical size and are exact to one cell.",
+  "why": "Cost. A bracket that turns out wrong is widened to the full range by the code, so the hint cannot change the answer, only the number of runs. The 1% stop gives an uncertainty of about 0.3% in the radius, against a tolerance of 30%.",
+  "affects_criteria": "V4 (precision of the simulated value, not the tolerance)"
+ },
+ {
+  "id": "dev-04",
+  "what": "The pre-registered analysis says the self-test checks, on a sample, the shortcut 'where the control is normalized, the stimulated outcome is taken as normalized'. The self-test does that. In addition, not pre-registered, the ensemble stage checks it on the grid itself: at every grid point that has a control-normalized patch, the largest such patch is run with the weakest stimulus in both protocols and must come out normalized. The count is in result.json (numbers.ensemble.shortcut_checks, shortcut_confirmed).",
+  "why": "An added check on the grid actually used; it removes nothing that was pre-registered.",
+  "affects_criteria": "E1 to E5, E7 (it tests their shortcut; it does not change them)"
+ },
+ {
+  "id": "dev-05",
+  "what": "D1: after the fixed list of search terms was run, further terms were searched and are reported separately as 'added_terms_not_preregistered' (stages 45, regress, remission, normaliz, washout, withdraw, turned off, viab, tunel).",
+  "why": "The fixed term 'stage 45' has no hit because the text writes 'stages 45-47' (line 38). Without the added term the record would have missed the one sentence that fixes when scoring was done.",
+  "affects_criteria": "D1 (documentary; nothing is decided by it)"
+ },
+ {
+  "id": "dev-06",
+  "what": "E6: the upper reference is computed as 4 mm / 13.3 micrometres = 301 cell diameters; the pre-registration and the 2014 text say 'about 300'. The deciding bound, 98 cell diameters, is unchanged.",
+  "affects_criteria": "none (the upper value does not decide)"
+ },
+ {
+  "id": "dev-07",
+  "what": "A comparison that was not pre-registered was added after the pre-registration: P1, the fraction of randomly placed depolarized cells above which the tissue ends depolarized (sheet and close-packed ball, a = 0.40), beside the 'about 25% (2D)' and 'about 39% (3D)' of Carvalho 2021, a different model.",
+  "why": "The extraction note notes/vmodels.md, which holds those two numbers, was finished after the pre-registration.",
+  "affects_criteria": "none. It is labelled post hoc everywhere it appears and enters no status."
+ },
+ {
+  "id": "dev-08",
+  "what": "Numerical settings the pre-registration did not fix, chosen before any study run and exposed as command-line options: solver tolerances rtol 1e-7, atol 1e-10 (1e-10, 1e-13 for V9 and the two-cell checks); a state counts as stationary when max |du/dtau| < 1e-7 (1e-9 for pinned fronts, 1e-10 for V9, V10 and the reach profile); a 'normalized' or 'spread' outcome is confirmed over a further 5 units of tau on 5 samples; the front speed is fitted on the middle of the travel of the half-height crossing; the smallest normalizing drive is bisected to 0.01 max(1, m) in multiples of j_sn.",
+  "affects_criteria": "V1, V2, V7, V9, V10 (how they are computed; no tolerance of a criterion was changed)"
+ },
+ {
+  "id": "dev-09",
+  "what": "Extraction notes finished after the pre-registration were read before the report was written (notes/voltage.md, notes/coupling.md, notes/vmodels.md). Two things from them are reported beside the pre-registered references and decide nothing: the 2013 fold changes for Kir4.1 (1.54) and GlyR-F99A (1.62) beside E2, and the inconsistency between the wavelengths at lines 33 and 66 of the 2016 text in reference.json.",
+  "affects_criteria": "none"
+ },
+ {
+  "id": "dev-10",
+  "what": "The heavy stages were launched twice. The first launch (17:18 CET) was killed with its shell before any stage wrote a result; the second (17:19 CET) is the one whose files are used. Same script, same seed, same defaults.",
+  "affects_criteria": "none"
+ },
+ {
+  "id": "dev-11",
+  "what": "The report part of the script was edited after the study stages had finished, so the script's SHA-256 at report time differs from the one recorded in each stage file (both are in provenance). The stage code (everything that computes a simulated number) was not touched. The edits: (a) the E7 substitution now searches the whole grid from the largest coupling down, which is the pre-registered wording ('the largest d of the grid where one does'), instead of only below d_base; this edit was made before the first report was run, and both versions select the same coupling here (d_base * 4^-5), because no patch survives above it at a = 23/45; (b) the dry-run output of propose.mjs is summarised as fields instead of its last 40 lines; (c) explanatory notes were added to the details of V10 and E7, the home directory is removed from the recorded command line, the list of assumed values is copied from reference.json, and two labels of the figure were changed. These were made after the first report had shown the outcomes; no outcome, tolerance or number changed between the first and the final report.",
+  "affects_criteria": "none (checked: the outcomes printed by the first and the final report are identical)"
+ },
+ {
+  "id": "dev-12",
+  "what": "V10 is reported as failed by the check coded before the run (outcome class 'persists' in all 9 cases: 8 of 9). The pre-registered sentence 'a single depolarized cell persists' can also be read as 'the cell is not normalized', which holds in 9 of 9. The stricter coded reading is the one reported; the criterion was not reworded and no tolerance was changed.",
+  "why": "The bound S2 in model.md was derived for the depolarized cell only and I applied it to the whole state. On the ring at a = 0.30 the cell at d = 0.99 (1-a)^2/(4z) recruits its neighbours and the tissue ends depolarized.",
+  "affects_criteria": "V10 (reported as fail; listed as a known defect of the stated theory S2)"
+ }
+]

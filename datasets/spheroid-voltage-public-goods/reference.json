@@ -1,0 +1,592 @@
+{
+  "model": "spheroid-voltage-public-goods",
+  "written": "2026-12-05 (first version 14:55Z; revised 16:00Z and 16:50Z, each to the nearest five minutes, after the notes of the later extraction slices appeared and the game texts were re-fetched)",
+  "specimens": "none found",
+  "specimens_where_looked": [
+    "delphisci claim-sources/cancer-cell-cooperation/extraction/game.json, voltage.json, coupling.json, vmodels.json: every candidate_data field (none names a dataset with voltage or coupling together with producer frequency)",
+    "notes/voltage.md, section 'Open datasets and code the texts name' (GSE171150 is RNA sequencing; the Quicke et al. 2022 supplementary data are monolayer voltage imaging; neither has producer identity)",
+    "notes/coupling.md section 7(c): its own conclusion is that no paper of the slice deposits the raw imaging or electrophysiology a coupling model would be fitted to",
+    "notes/game.md section 7(c): one repository (growth curves of a single cell line, Allee effect) and the IGF-II competition data reused without an accession; no voltage, no coupling",
+    "notes/spheroid.md section (c): spheroid radius time series (Murphy et al. 2022 repository) and simulators; no producer identity, no voltage",
+    "notes/vmodels.md section (c): no deposited experimental dataset; notes/nanotubes.md section (c): one expression-array accession (GSE66488)",
+    "notes/calcium.md, notes/acid.md, notes/growthlaws.md, notes/invasionmodels.md, notes/mechanics.md: searched for 'voltage', 'membrane potential', 'producer', 'gap junction' and 'connexin'. The nearest thing is in the acid slice (connexin43-coupled spheroids passing bicarbonate from rim to core, claims cancer-acid-2018-connexin-acid-venting-02 to -05, abstract only, candidate_data 'none found'): a shared junction-permeant resource in a spheroid, with no producer identity, no voltage and no deposited data",
+    "MesmerPrism/anatomical-compiler (private), branch handoff, commit 50fbfb13eb9a27e01b14547c4613d8ed47e811eb, review/handoffs/20261128-joel/README.md line 5: a specimen-level dataset joining voltage, coupling and 3D morphology is listed there as still missing",
+    "notes/vimaging.md (did not exist at 2026-12-05T16:00Z; written 16:02Z; read at 16:50Z, to the nearest five minutes), section (c) and every candidate_data field of extraction/vimaging.json: analysed neuronal voltage-indicator data on Mendeley (doi:10.17632/8rxrc428bp.1), two expression resources, and article source-data files of the VF-FLIM paper (per-line resting potentials of cultured cell lines). None has producer identity; none joins voltage or coupling with producer frequency in a spheroid"
+  ],
+  "consequence": "The specimen dimensions of the MorphoEval rubric (specimen-match, morphometric-validation against specimens) are not applicable. The comparison is against theorems and limits, not against a specimen.",
+  "comparison_kinds": {
+    "proved": "a Lean-checked statement the simulated quantity must satisfy",
+    "law-formula": "a closed form or root that follows from a Lean-checked law, evaluated by the script",
+    "taken-from-paper": "a parameter value read in a paper",
+    "library-assumed": "a parameter value of the anatomical-compiler spheroid library, which that library calls illustrative",
+    "measured": "a number measured in a cited paper",
+    "reported-by-review": "a number a review reports from other work",
+    "model-result-in-literature": "an outcome of somebody else's published simulation, not a measurement"
+  },
+  "game_parameters": [
+    {
+      "name": "benefit function",
+      "value": "V(j) = 1/[1 + exp(-s (j/n - h))], benefits of producer and non-producer are the normalized V(j+1) and V(j), j = producers among the other n-1 cells",
+      "kind": "taken-from-paper",
+      "source": "Archetti, Ferraro, Christofori 2015, doi:10.1073/pnas.1414653112, PMC4330744, Materials and Methods 'Public Goods Game' (read on the PMC page, see SOURCES.json; restated)"
+    },
+    {
+      "name": "normalization",
+      "value": "b(j) = [V(j) - V(0)]/[V(n) - V(0)]",
+      "kind": "taken-from-paper",
+      "source": "Archetti 2013, doi:10.1111/eva.12092, CC BY; delphisci inputs/text/game-2013-monolayer-voronoi.txt line 39 (claim cancer-game-2013-monolayer-voronoi-01)"
+    },
+    {
+      "name": "h",
+      "value": 0.5,
+      "unit": "fraction of group",
+      "kind": "taken-from-paper",
+      "source": "Archetti et al. 2015, caption of the network figure (d = 3, c = 0.02, h = 0.5, s = 20), PMC page"
+    },
+    {
+      "name": "s",
+      "value": 20,
+      "unit": "dimensionless",
+      "kind": "taken-from-paper",
+      "source": "same caption"
+    },
+    {
+      "name": "c0",
+      "value": 0.02,
+      "unit": "units of the full benefit",
+      "kind": "taken-from-paper",
+      "source": "same caption"
+    },
+    {
+      "name": "n (well-mixed group size)",
+      "value": 30,
+      "unit": "cells",
+      "kind": "taken-from-paper",
+      "source": "Archetti et al. 2015, caption of the well-mixed figure (h = 0.2, s = 10, n = 30), PMC page; only n is taken from it"
+    },
+    {
+      "name": "network size in the paper",
+      "value": 1000,
+      "unit": "cells",
+      "kind": "taken-from-paper",
+      "source": "Archetti et al. 2015, Materials and Methods; not used as a parameter here (N = 859)"
+    },
+    {
+      "name": "generations per cell and averaging window",
+      "value": "1000 generations per cell, final 200 averaged, 10 runs",
+      "kind": "taken-from-paper",
+      "source": "delphisci inputs/text/game-2013-monolayer-voronoi.txt line 43; this model uses 1000 generations, final 200, 5 runs"
+    },
+    {
+      "name": "volunteer cost",
+      "value": 0.25,
+      "unit": "units of the full benefit",
+      "kind": "assumed",
+      "source": "the witness of delphisci claim-sources/cancer-cell-cooperation/lean/PublicGoodsSharingRange.lean (cost one quarter); illustrative, not measured"
+    },
+    {
+      "name": "group size at d = 2 on the paper's lattice",
+      "value": 25,
+      "unit": "cells",
+      "kind": "taken-from-paper",
+      "source": "delphisci inputs/text/game-2013-monolayer-voronoi.txt line 64 (lattice of connectivity 4); context for the choice d = 2, not a parameter here"
+    }
+  ],
+  "voltage_parameters": [
+    {
+      "name": "contact factor",
+      "value": 1.06,
+      "unit": "dimensionless",
+      "kind": "library-assumed",
+      "source": "anatomical-compiler@50fbfb13eb9a27e01b14547c4613d8ed47e811eb review/visualisation-tools/spheroid/passive_model.py line 14; contact-graph.js line 17"
+    },
+    {
+      "name": "C",
+      "value": 1e-11,
+      "unit": "F",
+      "kind": "library-assumed",
+      "source": "same commit, passive_model.py line 11"
+    },
+    {
+      "name": "g_leak",
+      "value": 2e-11,
+      "unit": "S",
+      "kind": "library-assumed",
+      "source": "same commit, passive_model.py line 12"
+    },
+    {
+      "name": "G",
+      "value": 7.5e-10,
+      "unit": "S",
+      "kind": "library-assumed",
+      "source": "same commit, passive_model.py line 13"
+    },
+    {
+      "name": "E_leak",
+      "value": -70.0,
+      "unit": "mV",
+      "kind": "library-assumed",
+      "source": "same commit, passive_model.py line 9"
+    },
+    {
+      "name": "seed voltage",
+      "value": -38.0,
+      "unit": "mV",
+      "kind": "library-assumed",
+      "source": "same commit, passive_model.py line 10"
+    },
+    {
+      "name": "V_low, V_thr, V_high",
+      "value": [
+        -65.0,
+        -42.0,
+        -20.0
+      ],
+      "unit": "mV",
+      "kind": "library-assumed",
+      "source": "same commit, generate_bistable.py line 13; the same values are the witness of delphisci lean/Delphi/BioelectricMemory.lean (physiological)"
+    },
+    {
+      "name": "cubic rate g",
+      "value": "2/1035",
+      "unit": "1/(mV^2 s)",
+      "kind": "library-assumed",
+      "source": "same commit, generate_bistable.py lines 87-88: (g_leak/C)/((V_low - V_thr)(V_low - V_high))"
+    },
+    {
+      "name": "base edge rate G/C",
+      "value": 75.0,
+      "unit": "1/s",
+      "kind": "library-assumed",
+      "source": "same commit, generate_bistable.py line 89"
+    },
+    {
+      "name": "cell count",
+      "value": 859,
+      "unit": "cells",
+      "kind": "library-assumed",
+      "source": "same commit, README.md lines 372-374; positions are generated by this model, none is copied"
+    },
+    {
+      "name": "tumour radius",
+      "value": 90.0,
+      "unit": "um",
+      "kind": "library-assumed",
+      "source": "same commit, README.md line 426"
+    }
+  ],
+  "law_references": [
+    {
+      "id": "RC1",
+      "law": "passive-rc-network",
+      "statement": "no cell leaves the envelope [min(V0, E_leak), max(V0, E_leak)]",
+      "kind": "proved",
+      "lean": "Delphi.PassiveRC.PassiveRCNetwork.network_upper_bound / network_lower_bound",
+      "criterion": "V1_RC1_envelope"
+    },
+    {
+      "id": "RC2",
+      "law": "passive-rc-network",
+      "statement": "with symmetric coupling the tissue mean decays as exp(-(g_leak/C) t) whatever the topology",
+      "kind": "proved",
+      "lean": "Delphi.PassiveRC.PassiveRCNetwork.meanVoltage_decay",
+      "criterion": "V2_RC2_mean_decay"
+    },
+    {
+      "id": "RC3",
+      "law": "passive-rc-network",
+      "statement": "uncoupled cells at rest stay at rest",
+      "kind": "proved",
+      "lean": "Delphi.PassiveRC.PassiveRCNetwork.uncoupled_rest_invariant",
+      "criterion": "V3_RC3_uncoupled_rest"
+    },
+    {
+      "id": "BM-basin",
+      "law": "bioelectric-bistable-memory",
+      "statement": "a tissue wholly below (above) the threshold stays below (above) it",
+      "kind": "proved",
+      "lean": "Delphi.BioelectricMemory.GapJunctionNetwork.network_hyper_basin_invariant / network_depol_basin_invariant",
+      "criterion": "V5_bistable_same_side"
+    },
+    {
+      "id": "BM-uniform",
+      "law": "bioelectric-bistable-memory",
+      "statement": "both uniform memory states are equilibria on any graph, after any cut",
+      "kind": "proved",
+      "lean": "Delphi.BioelectricMemory.GapJunctionNetwork.uniform_hyper_equilibrium / uniform_depol_equilibrium",
+      "criterion": "V6_uniform_equilibria"
+    },
+    {
+      "id": "PG-ratio",
+      "law": "public-goods-cost-benefit-ratio",
+      "statement": "advantage = a(v)(gain(x) - r(v)); a higher ratio puts every equilibrium strictly inside the band of the lower one",
+      "kind": "proved",
+      "lean": "Delphi.LeanBio.Cancer.PublicGoodsRatio.ratio_controls_outcome",
+      "criterion": "G1_ratio_law_location, G2_ratio_law_order"
+    },
+    {
+      "id": "PG-range",
+      "law": "public-goods-sharing-range",
+      "statement": "volunteer game: (1 - x)^(n-1) = c at equilibrium, so a larger group holds a smaller share",
+      "kind": "proved",
+      "lean": "Delphi.LeanBio.Cancer.PublicGoodsSharingRange.sharing_range_lowers_producer_share",
+      "criterion": "G3_volunteer_well_mixed, S3_range_lowers_share_on_graph"
+    },
+    {
+      "id": "VPG",
+      "law": "voltage-memory-public-goods (proposed, not registered)",
+      "statement": "with r strictly increasing in V, any equilibrium share at V_high is strictly below the stable share at V_low; with every group equal to the whole population a producer earns exactly its cost less than a non-producer",
+      "kind": "proved (dry run of propose.mjs; see result.json)",
+      "lean": "Delphi.LeanBio.Cancer.VoltagePublicGoods.memory_state_orders_producer_share",
+      "criterion": "G2_ratio_law_order, G4_whole_graph_identity, S1_uniform_voltage_shifts_share"
+    }
+  ],
+  "measured_voltage_ranges": [
+    {
+      "name": "differentiated cell types (neurons, cardiomyocytes), resting potential",
+      "value": [
+        -80,
+        -60
+      ],
+      "unit": "mV",
+      "n": null,
+      "kind": "reported-by-review",
+      "claim": "cancer-voltage-2014-potassium-channels-cancer-01",
+      "source_line": "delphisci inputs: voltage-2014-potassium-channels-cancer, line 30 (PMC4107787)"
+    },
+    {
+      "name": "rapidly proliferating embryonic, stem or cancer cells, resting potential",
+      "value": [
+        -40,
+        -20
+      ],
+      "unit": "mV",
+      "n": null,
+      "kind": "reported-by-review",
+      "claim": "cancer-voltage-2014-potassium-channels-cancer-01",
+      "source_line": "same file, line 30"
+    },
+    {
+      "name": "MCF-7 breast cancer cells, G1 arrest to S phase",
+      "value": [
+        -30,
+        -9
+      ],
+      "unit": "mV",
+      "n": null,
+      "kind": "reported-by-review",
+      "claim": "cancer-voltage-2013-membrane-potential-progression-02",
+      "source_line": "voltage-2013-membrane-potential-progression, line 29 (PMC3713347)"
+    },
+    {
+      "name": "MCF-10A non-tumorigenic breast cells, unsynchronized mean",
+      "value": [
+        -58,
+        -40
+      ],
+      "unit": "mV",
+      "n": null,
+      "kind": "reported-by-review",
+      "claim": "cancer-voltage-2013-membrane-potential-progression-02",
+      "source_line": "same file, line 29"
+    },
+    {
+      "name": "MDA-MB-231 wild type, mean resting potential (whole-cell patch clamp, 37 C)",
+      "value": -19.5,
+      "unit": "mV",
+      "n": "not stated in the claim",
+      "kind": "measured",
+      "claim": "cancer-voltage-2022-potassium-tnbc-metastasis-03",
+      "source_line": "voltage-2022-potassium-tnbc-metastasis, line 118 (PMC8688589)"
+    },
+    {
+      "name": "MCF10A, mean resting potential (whole-cell patch clamp, 37 C)",
+      "value": -27.1,
+      "unit": "mV",
+      "n": "not stated in the claim",
+      "kind": "measured",
+      "claim": "cancer-voltage-2022-potassium-tnbc-metastasis-03",
+      "source_line": "same file, line 118"
+    }
+  ],
+  "coupling_values": {
+    "measured_conductance": "none found: no claim in extraction/coupling.json gives a junctional conductance, a dye-transfer distance or a sharing-group size",
+    "qualitative": [
+      {
+        "claim": "cancer-coupling-1967-cancer-uncoupling-02",
+        "statement": "rat liver cancer cells showed no junctional communication (tumour-tumour coupling absent)"
+      },
+      {
+        "claim": "cancer-coupling-2015-glioma-network-02",
+        "statement": "astrocytoma cells are joined into a network through microtube-associated gap junctions"
+      },
+      {
+        "claim": "cancer-acid-2018-connexin-acid-venting-03",
+        "statement": "in spheroids of connexin43-positive Colo357 cells, acid retention at the core after H+ uncaging was halved with CO2/bicarbonate present, and that effect was removed by connexin43 inhibition or knock-down (n not in the abstract)",
+        "kind": "measured (abstract only)",
+        "source_line": "delphisci inputs/cache/acid-2018-connexin-acid-venting.txt line 9 (doi:10.1096/fj.201700480R, no reuse licence, abstract only)",
+        "bears_on": "the PREMISE of H-range has one measured instance: a small junction-permeant resource (bicarbonate) supplied by rim cells reaches core cells through connexin channels in a spheroid. It gives no range as a function of coupling, no cost to the supplying cells (the extraction notes that the abstract measures none) and no producer frequency. Found at step 4, after the pre-registration."
+      },
+      {
+        "claim": "cancer-acid-2018-connexin-acid-venting-04",
+        "statement": "with coupling intact, blocking bicarbonate uptake raised acid retention at the core; in decoupled spheroids the blocker had no effect at the core",
+        "kind": "measured (abstract only)",
+        "source_line": "same file, line 9",
+        "bears_on": "same"
+      }
+    ],
+    "used_as": "the two ends of the coupling sweep (kappa = 0 and kappa = 1 in units of the library's assumed G); the numbers in between, and the map from coupling to a sharing range, are assumed"
+  },
+  "literature_model_results": [
+    {
+      "claim": "cancer-vmodels-2016-cancer-biophysics-06",
+      "statement": "in a published simulation, small depolarized regions are normalized at high coupling conductance and not at low conductance, which isolates the cells",
+      "kind": "model-result-in-literature",
+      "bears_on": "S5_pattern_persistence (found at step 4, after the pre-registration; not a criterion)"
+    },
+    {
+      "claim": "cancer-vmodels-2016-cancer-biophysics-07",
+      "statement": "a local majority rule: the hyperpolarized majority buffers a small depolarized minority; many abnormal cells favour the depolarized state",
+      "kind": "model-result-in-literature",
+      "bears_on": "S5_pattern_persistence (same caveat)"
+    },
+    {
+      "claim": "cancer-vmodels-2021-gap-junction-regionalization-06",
+      "statement": "single-cell electrical time 0.1 s (100 pF, 1 nS); cell-system time 10-100 s for an aggregate of hundreds of cells",
+      "kind": "model-result-in-literature",
+      "bears_on": "the assumed separation between the voltage time scale and the generation time"
+    },
+    {
+      "claim": "cancer-vmodels-2016-genetic-bioelectric-04",
+      "statement": "electrical relaxation time 0.1 s for 1 nS and 100 pF",
+      "kind": "model-result-in-literature",
+      "bears_on": "same"
+    },
+    {
+      "claim": "cancer-vmodels-2021-carcinogenesis-depolarization-03",
+      "statement": "in a published stochastic cellular automaton, a polarized 3D domain depolarizes entirely within about 10 s once more than about 39 % of randomly chosen cells are depolarized (about 25 % in 2D)",
+      "kind": "model-result-in-literature",
+      "source_line": "delphisci inputs/text/vmodels-2021-carcinogenesis-depolarization.txt line 37 (PMC8245601)",
+      "bears_on": "S5_pattern_persistence: a different model with a different threshold structure; context found after the pre-registration, not a criterion"
+    },
+    {
+      "claim": "cancer-game-2019-neighborhood-size-09",
+      "statement": "a different public goods model fitted to the published IGF-II competition data at 5 % serum predicts an unstable equilibrium near 0.235 and a stable one near 0.784 producer fraction",
+      "kind": "model-result-in-literature (fit of another model; neighbourhood size assumed)",
+      "source_line": "delphisci inputs/text/game-2019-neighborhood-size.txt line 42",
+      "bears_on": "order of magnitude of a coexisting producer share in the only fitted system; not a criterion"
+    }
+  ],
+  "assumed_with_no_measurement": [
+    {
+      "name": "H-cost fold change F",
+      "value": 4.0,
+      "why": "no source reports cost or benefit of growth-factor production as a function of membrane voltage"
+    },
+    {
+      "name": "H-cost direction sigma",
+      "value": 1,
+      "why": "same; both directions are implemented"
+    },
+    {
+      "name": "H-range junction-to-loss ratio lambda_J",
+      "value": 37.5,
+      "why": "no source reports a junctional permeability or a loss rate for a shared good; the library's electrical ratio G/g_leak is reused as a placeholder"
+    },
+    {
+      "name": "H-range threshold theta",
+      "value": 0.2,
+      "why": "no source defines when a cell counts as sharing a junction-permeant good"
+    },
+    {
+      "name": "baseline fitness f0",
+      "value": 0.0,
+      "why": "the paper's supplement defining fitness was not available"
+    },
+    {
+      "name": "sharing range d of the null",
+      "value": 2,
+      "why": "chosen so that interior groups are of the order of the paper's n = 30"
+    },
+    {
+      "name": "packing fraction phi",
+      "value": 0.64,
+      "why": "sets the cell radius; no measured cell radius is in the extraction"
+    }
+  ],
+  "line_number_note": "The game texts under delphisci inputs/text/ were re-fetched on 2026-12-05 after model.md was committed. In game-2013-monolayer-voronoi.txt the model definition moved from line 40 to 39, the simulation protocol from 44 to 43 and the diffusion-range result from 73 to 72. This file and the script cite the new numbers; the committed model.md still shows the old ones (recorded as a deviation in result.json).",
+  "measured_parameter_context": {
+    "note": "Found at step 4, after the pre-registration. None of these is compared with model output and none feeds a criterion; they say where the model's chosen parameters sit relative to measured values.",
+    "cost_benefit_ratio": [
+      {
+        "name": "c/b, betaTC cells / IGF2",
+        "value": 0.28,
+        "unit": "dimensionless",
+        "n": "not stated (no interval given)",
+        "kind": "measured",
+        "claim": "cancer-game-2021-engineered-defectors-06",
+        "source_line": "delphisci inputs/text/game-2021-engineered-defectors.txt line 58 (PMC8345189, CC BY); definition c/b = (S_KO - S_WT)/(N_WT - N_KO + S_KO - S_WT) at line 57"
+      },
+      {
+        "name": "c/b, U266B1 / IL6",
+        "value": 0.33,
+        "unit": "dimensionless",
+        "n": "not stated",
+        "kind": "measured",
+        "claim": "cancer-game-2021-engineered-defectors-06",
+        "source_line": "same file, line 59"
+      },
+      {
+        "name": "c/b, A549 / IL6",
+        "value": 0.04,
+        "unit": "dimensionless",
+        "n": "not stated",
+        "kind": "measured",
+        "claim": "cancer-game-2021-engineered-defectors-06",
+        "source_line": "same file, line 60"
+      },
+      {
+        "name": "c/b, NCIH28 / PDGFD",
+        "value": 0.02,
+        "unit": "dimensionless",
+        "n": "not stated",
+        "kind": "measured",
+        "claim": "cancer-game-2021-engineered-defectors-06",
+        "source_line": "same file, line 61"
+      }
+    ],
+    "cost_benefit_caveat": "These ratios are growth differences of pure cultures at 5% serum; the model's c is in units of the full benefit of a normalized sigmoid. They are the same kind of quantity, not the same number, and they carry no dependence on voltage or coupling.",
+    "cell_size": [
+      {
+        "name": "DLD1 cell radius, measured in suspension",
+        "value": 6.97,
+        "sd": 0.68,
+        "unit": "um",
+        "kind": "measured",
+        "claim": "cancer-spheroid-2014-oxygen-consumption-09 (scope)",
+        "source_line": "delphisci inputs/text/spheroid-2014-oxygen-consumption.txt line 86 (PMC3899881)"
+      },
+      {
+        "name": "DLD1 cell radius, estimated from oxygen consumption",
+        "value": 7.42,
+        "sd": 0.47,
+        "unit": "um",
+        "kind": "measured (derived by the authors)",
+        "claim": "cancer-spheroid-2014-oxygen-consumption-09 (scope)",
+        "source_line": "same file, line 86"
+      },
+      {
+        "name": "SK-MES-1 cell radius (half of the reported diameter 16.8 +/- 0.6 um)",
+        "value": 8.4,
+        "sd": 0.3,
+        "unit": "um",
+        "kind": "measured",
+        "claim": "none carries it",
+        "source_line": "delphisci inputs/text/spheroid-2016-growth-control-inference.txt line 169 (PMC4750943)"
+      }
+    ],
+    "spheroid_size": [
+      {
+        "name": "oxygen diffusion limit r_l (largest radius with no anoxic centre), DLD1 spheroids",
+        "value": 232,
+        "sd": 22,
+        "unit": "um",
+        "n": "9 spheroids, 360 measurements each",
+        "kind": "measured",
+        "claim": "cancer-spheroid-2014-oxygen-consumption-01",
+        "source_line": "delphisci inputs/text/spheroid-2014-oxygen-consumption.txt line 9"
+      },
+      {
+        "name": "limiting outer radius, WM983b melanoma spheroids seeded with 5000 cells",
+        "value": 353,
+        "unit": "um",
+        "n": "not in the fetched text",
+        "kind": "measured",
+        "claim": "cancer-spheroid-2021-spheroid-structure-07",
+        "source_line": "delphisci inputs/text/spheroid-2021-spheroid-structure.txt line 102 (PMC8741212)"
+      }
+    ],
+    "junction_permeation": [
+      {
+        "name": "size limit of what passes a connexin channel",
+        "value": 1200,
+        "unit": "Da (approximately, upper bound)",
+        "kind": "reported-by-review",
+        "claim": "cancer-coupling-2019-connexins-clinic-01",
+        "source_line": "delphisci inputs/text/coupling-2019-connexins-clinic.txt line 14 (PMC6555763)",
+        "bears_on": "H-range can only concern goods below this size (ions, metabolites, second messengers); a secreted protein growth factor is outside it"
+      }
+    ],
+    "resting_potential_imaging": [
+      {
+        "name": "mean resting potential of five cultured cell lines by fluorescence-lifetime voltage imaging (A431, CHO, HEK293T, MCF-7, MDA-MB-231)",
+        "value": [
+          -53,
+          -29
+        ],
+        "unit": "mV",
+        "n": "thousands of cells, scored per cell group (the note's wording); per-line values are in the paper's source-data file, not in the text",
+        "kind": "measured",
+        "claim": "cancer-vimaging-2019-lifetime-absolute-voltage-11",
+        "source_line": "delphisci inputs/text/vimaging-2019-lifetime-absolute-voltage.txt line 47 (doi:10.7554/eLife.44522, PMC6814365, CC BY)",
+        "bears_on": "neither model state (-65 mV, -20 mV) lies inside this range of line means; the model's threshold (-42 mV) does"
+      },
+      {
+        "name": "HEK293T mean resting potential, lone cells and confluent cells (protein voltage sensor)",
+        "value": [
+          -47.3,
+          -42.5
+        ],
+        "unit": "mV",
+        "sem": [
+          1.0,
+          1.8
+        ],
+        "n": "4 culture dishes each; p = 0.067 for the difference",
+        "kind": "measured",
+        "claim": "cancer-vimaging-2024-gevi-nonexcitable-04",
+        "source_line": "delphisci inputs/text/vimaging-2024-gevi-nonexcitable.txt line 38 (doi:10.1002/advs.202307938, PMC11132041, CC BY)"
+      }
+    ],
+    "coupling_imaging": [
+      {
+        "name": "electrical coupling score of visibly connected cell pairs (r^2 of voltage fluctuations): HEK293T, A375, MCF7",
+        "value": [
+          0.73,
+          0.8,
+          0.24
+        ],
+        "unit": "dimensionless (coefficient of determination)",
+        "sem": [
+          0.05,
+          0.05,
+          0.05
+        ],
+        "n": "number of pairs not in the fetched text",
+        "kind": "measured",
+        "claim": "cancer-vimaging-2024-gevi-nonexcitable-06",
+        "source_line": "delphisci inputs/text/vimaging-2024-gevi-nonexcitable.txt line 45",
+        "bears_on": "coupling differs between cancer lines by a measurable score; the score is not a conductance and is not mapped onto the model's kappa"
+      },
+      {
+        "name": "fraction of lactate flux carried through gap junctions at the core of spheroids of radius about 110 um: Colo357, NHDF-Ad fibroblasts, HEK293.T",
+        "value": [
+          0.77,
+          0.5,
+          0.3
+        ],
+        "unit": "fraction",
+        "sem": [
+          0.03,
+          0.05,
+          0.04
+        ],
+        "n": "not in the fetched text",
+        "kind": "measured (computed by the authors from rates of pH change with and without a junction blocker)",
+        "claim": "cancer-vimaging-2017-connexin-lactate-04",
+        "source_line": "delphisci inputs/text/vimaging-2017-connexin-lactate.txt line 36; spheroid radius at line 32 (doi:10.1038/onc.2017.71, PMC5507299, CC BY)",
+        "bears_on": "the PREMISE of H-range for a small junction-permeant metabolite (lactate) in a spheroid somewhat larger than the model's (90 um). It gives no sharing range in cells, no dependence of range on coupling strength beyond blocked versus unblocked, and nothing on producer frequency"
+      }
+    ]
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "law_id": "adaptive-therapy-competitive-suppression",
+  "status": "candidate",
+  "lawset": "1.8.1",
+  "steps": {
+    "forbidden": {
+      "ok": true,
+      "found": []
+    },
+    "build": {
+      "ok": true,
+      "output": "'Delphi.LeanBio.Cancer.AdaptiveSuppression.suppression_and_comparison' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Delphi.LeanBio.Cancer.AdaptiveSuppression.witness' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+    },
+    "axioms": {
+      "ok": true,
+      "printed": {
+        "Delphi.LeanBio.Cancer.AdaptiveSuppression.suppression_and_comparison": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Delphi.LeanBio.Cancer.AdaptiveSuppression.witness": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "witness": {
+      "ok": true,
+      "name": "Delphi.LeanBio.Cancer.AdaptiveSuppression.witness",
+      "statement": "theorem witness : Nonempty Instance",
+      "via": "bundle Instance has a field of type Params, a hypothesis of Delphi.LeanBio.Cancer.AdaptiveSuppression.suppression_and_comparison"
+    },
+    "joint": {
+      "ok": true,
+      "lawset": "1.8.1",
+      "peers": [],
+      "outcome": "theorem from standard axioms with no shared-scope hypotheses: consistent with every satisfiable law set"
+    },
+    "bridge": {
+      "ok": true,
+      "note": "no structure"
+    },
+    "mutants": {
+      "ok": true,
+      "results": [
+        {
+          "at": 13960,
+          "line": 279,
+          "from": "<",
+          "to": "≥",
+          "rejected": true
+        },
+        {
+          "at": 13982,
+          "line": 279,
+          "from": "<",
+          "to": "≥",
+          "rejected": true
+        },
+        {
+          "at": 14102,
+          "line": 281,
+          "from": "≤",
+          "to": ">",
+          "rejected": true
+        },
+        {
+          "at": 14154,
+          "line": 282,
+          "from": "≤",
+          "to": ">",
+          "rejected": true
+        },
+        {
+          "at": 14278,
+          "line": 284,
+          "from": "≤",
+          "to": ">",
+          "rejected": true
+        },
+        {
+          "at": 14286,
+          "line": 284,
+          "from": "≤",
+          "to": ">",
+          "rejected": true
+        },
+        {
+          "at": 14327,
+          "line": 285,
+          "from": "≤",
+          "to": ">",
+          "rejected": true
+        },
+        {
+          "at": 14335,
+          "line": 285,
+          "from": "≤",
+          "to": ">",
+          "rejected": true
+        }
+      ]
+    }
+  },
+  "reasons": [],
+  "law": {
+    "law_id": "adaptive-therapy-competitive-suppression",
+    "version": "1.0.0",
+    "kind": "biological",
+    "class": "theorem-from-hypothesis",
+    "status": "candidate",
+    "label": "In a two-population competition map, treatment holidays never let resistant cells get ahead of continuous dosing, because sensitive cells suppress them",
+    "level": null,
+    "lean_ref": {
+      "module": "lean/registry/proposals/adaptive-therapy-competitive-suppression/law.lean",
+      "theorem": "Delphi.LeanBio.Cancer.AdaptiveSuppression.suppression_and_comparison",
+      "structure": null,
+      "commit": "7e9f88d586c062a28dea006711d55dfee2ac7cc7",
+      "statement_sha256": "dbeb9b0afd642d5e00e1a6aa1f8b5803464f872c17d3757d2dee681e96946f59",
+      "content_hash": "16d1faac1ad001b6d9f967ddafb6fd25360f2eb9ad77656dcb1d09f2abaceea3"
+    },
+    "statement_en": "Two-population reduction of the adaptive abiraterone models (sensitive cells S, resistant cells R, one explicit step per unit time: S' = S + rS S (1 - (S + a R)/K), R' = R + rR R (1 - (R + b S)/KR), with K = Kon while the drug is on and K = Koff >= Kon while it is off). Suppose rates and capacities are positive, a >= 0, b > 0, and the step is small enough that rS (2 Koff + a KR) <= Kon and rR (2 KR + b Koff) <= KR (the named hypothesis). Then: (1) the per-capita growth rate of resistant cells, rR (1 - (R + b S)/KR), is strictly decreasing in the number of sensitive cells; (2) from any start with 0 <= S <= Koff and 0 <= R <= KR, under any on/off schedule of the drug, at every step the sensitive population is at least as large and the resistant population at most as large as under continuous dosing from the same start; (3) so if the resistant population has reached some size by step n under the schedule, it has reached that size by step n under continuous dosing; (4) and if the resistant cells make up at least a fraction phi of the tumour at step n under the schedule, they make up at least phi at step n under continuous dosing. Not shown: anything about total tumour burden or PSA, which can be larger under the schedule; the same comparison for the three-population model of the 2017 paper, for the continuous-time equations, or for steps outside the stated region; that tumours contain these populations or that they compete; that this is why patients on the adaptive rule progressed later.",
+    "hypotheses": [
+      {
+        "name": "Delphi.LeanBio.Cancer.AdaptiveSuppression.Admissible",
+        "statement": "0 < rS; 0 < rR; 0 <= a; 0 < b; 0 < Kon <= Koff; 0 < KR; rS (2 Koff + a KR) <= Kon; rR (2 KR + b Koff) <= KR. The sign conditions are the papers' modelling assumptions (competition coefficients positive, abiraterone lowers the capacity of sensitive cells and not of resistant cells). The two step-size conditions are conditions on the numerical scheme, written here so that the one-step map preserves order; they are not in the papers.",
+        "value": "Satisfied by the TP/T- pair of the 2017 model as the authors' program runs it (growth per step 0.0034657 and 0.0066542, a = 0.5 or 0.7, b = 0.9, Kon = 100, Koff = KR = 10,000: rS (2 Koff + a KR) = 86.6 or 93.6 <= 100). Not satisfied at the scale printed in the 2017 paper ('scaled to 10%': 866 > 100), nor by a one-day explicit step of the 2022 model at its fitted rates (0.0156 x 8/6 per day, a = 1, capacity on drug 500: 624 > 500). No value was measured in a tumour.",
+        "unit": "cells (model units) for populations and capacities; per step for rates; a, b dimensionless",
+        "source": "Zhang J, Cunningham JJ, Brown JS, Gatenby RA (2017) Nature Communications 8:1816, doi:10.1038/s41467-017-01968-5 (PMC5703947, CC BY 4.0), Eq. 1, Table 3 and the carrying-capacity rules; step and scale from the authors' program at github.com/cunninghamjj/Integrating-evolutionary-dynamics-into-treatment-of-mCRPC, commit c40d71fc0ac3dd73df2ec9e42278d81403e5ac06 (no licence; read, not copied). Zhang J, Cunningham J, Brown J, Gatenby R (2022) eLife 11:e76284, doi:10.7554/eLife.76284 (PMC9239688, CC BY 4.0), Eqs. 2-3."
+      }
+    ],
+    "scope": {
+      "taxa": [
+        "Homo sapiens"
+      ],
+      "life_stages": [],
+      "ranges": {
+        "sensitive_population": {
+          "min": 0,
+          "max": 10000,
+          "unit": "cells, model units (the papers' carrying capacity)"
+        },
+        "resistant_population": {
+          "min": 0,
+          "max": 10000,
+          "unit": "cells, model units"
+        }
+      },
+      "basis": "The theorem holds for any parameters satisfying the hypothesis. The hypothesis has been proposed, not measured, for one setting: metastatic castrate-resistant prostate cancer treated with abiraterone (Zhang et al. 2017, 2022). No resistant or sensitive subpopulation was measured in any patient; the 2022 paper says there are no data on the fitness costs of resistance and on changes in tumour subpopulations. The general idea (resistant growth non-increasing in the sensitive population implies that containment delays the resistant population) is the key assumption of Viossat and Noble 2021 (doi:10.1038/s41559-021-01428-w), stated there for continuous-time models; this law is a discrete-time, two-population instance with explicit step conditions, and adds nothing new to that theory."
+    },
+    "shared_scope": null,
+    "evidence": {
+      "sources": [
+        "doi:10.1038/s41467-017-01968-5",
+        "doi:10.7554/eLife.76284",
+        "doi:10.1038/s41559-021-01428-w",
+        "claim-sources/cancer-cell-cooperation/models/zhang-adaptive-abiraterone/model.md"
+      ],
+      "observations": [],
+      "leanbio": {
+        "note": "Drafted by the builder of the model zhang-adaptive-abiraterone (claim-sources/cancer-cell-cooperation/models/zhang-adaptive-abiraterone), interpretations I1 and I2. Not grounded through OpenResearch (role A2). Not assessed by another provider (role A9): the Lean statement and this English statement were written by the same agent. The script models/2017-zhang-adaptive-abiraterone.py in MorphoLib tests the four parts on its own output."
+      }
+    },
+    "sources": [
+      "doi:10.1038/s41467-017-01968-5",
+      "doi:10.7554/eLife.76284"
+    ],
+    "non_vacuity_witness": {
+      "lean": "Delphi.LeanBio.Cancer.AdaptiveSuppression.witness",
+      "statement": "theorem witness : Nonempty Instance",
+      "file": "lean/registry/proposals/adaptive-therapy-competitive-suppression/law.lean"
+    },
+    "constraints": [],
+    "introduced_in": null,
+    "supersedes": null,
+    "superseded_by": null,
+    "retired_reason": null,
+    "contested_with": [],
+    "approval": null,
+    "origin": {
+      "by_role": "agent:cancer-cell-cooperation",
+      "kind": "agent"
+    },
+    "history": [
+      {
+        "version": "1.0.0",
+        "date": "2026-12-05",
+        "change": "propose.mjs against lawset 1.8.1: candidate"
+      }
+    ],
+    "content_hash": "16d1faac1ad001b6d9f967ddafb6fd25360f2eb9ad77656dcb1d09f2abaceea3"
+  },
+  "checked_at": "2026-12-05T16:02:06.028Z",
+  "scratch": "/var/folders/by/1507l5kx2hzfgpxp6g0dk0tm0000gn/T/delphi-registry/propose-adaptive-therapy-competitive-suppression-9866-mxalhxdf"
+}

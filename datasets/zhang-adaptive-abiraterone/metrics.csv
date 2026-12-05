@@ -1,0 +1,44 @@
+criterion,quantity,reference,simulated,residual,unit,outcome
+C1,patient1 MTD t5,3950,3922,-28,steps or %,pass
+C1,patient1 MTD t90,4621,4592,-29,steps or %,pass
+C1,patient1 Metronomic t5,4556,4478,-78,steps or %,pass
+C1,patient1 Metronomic t90,4950,4935,-15,steps or %,pass
+C1,patient1 Adaptive t5,8557,8475,-82,steps or %,pass
+C1,patient1 Adaptive t90,Indefinite,Indefinite,,steps or %,pass
+C1,patient1 Adaptive dose %,1.0%,1.17965,,steps or %,pass
+C1,patient1 Metronomic dose %,24.1,26.0714,1.97143,steps or %,outside the pass band
+C1,patient2 MTD t5,323,381,58,steps or %,outside the pass band
+C1,patient2 MTD t90,784,802,18,steps or %,outside the pass band
+C1,patient2 Metronomic t5,323,381,58,steps or %,outside the pass band
+C1,patient2 Metronomic t90,784,802,18,steps or %,outside the pass band
+C1,patient2 Adaptive t5,323,381,58,steps or %,outside the pass band
+C1,patient2 Adaptive t90,Indefinite,Indefinite,,steps or %,pass
+C1,patient2 Adaptive dose %,< 1.0%,0.344939,,steps or %,pass
+C1,patient2 Metronomic dose %,24.1,25.9674,1.86745,steps or %,outside the pass band
+C1,overall,,,,,fail
+C2,orderings satisfying the six inequalities,22,22,0,count,fail
+C2,class no_Tminus,12,13,1,count,fail
+C2,class low_Tminus,4,3,-1,count,fail
+C2,class Tminus_at_least_20pct,6,6,0,count,fail
+C3,responder matrices with t5 or t90 earlier under the rule,0,0,0,count of 19 responders,pass
+C4a,T- per-capita growth: relative deviation from -r3 a/K3 per added cell (exact arithmetic),0,0,0,"relative, 8800 states",pass
+C4a,the same in float64 (round-off),0,4.7951e-12,4.7951e-12,relative,reported
+C4b,largest violation of R(rule) <= R(continuous),0,0,0,"relative to KR, 1000 sets",pass
+C4b,largest violation of S(rule) >= S(continuous),0,0,0,relative to Koff,pass
+C4b,threshold crossings earlier under the rule,0,0,0,count,pass
+C4c,broken variant (b < 0): violation of R(rule) <= R(continuous),> 1e-9,0.156434,,relative to KR,pass
+C4d,propose.mjs status,candidate,candidate,,,pass
+C5,"ratio of median TTP, adaptive (recorded schedule) / continuous",2.3427,2.23636,-0.106336,ratio,pass
+C6,"median TTP, continuous cohort under continuous dosing",14.3,12.6489,-1.65113,months,pass
+C6,"median TTP, adaptive cohort under its recorded schedule",33.5,28.2875,-5.21253,months,pass
+C7,"mean fraction of time off drug, ideal rule, against text value A",0.46,0.774281,0.314281,fraction,fail
+C7,the same against text value B,0.54,0.774281,0.234281,fraction,fail
+C7,measured from the deposited record (mean of patients) against text value A,0.46,0.470309,0.0103092,"fraction (measured, not simulated)",descriptive
+C7,measured from the deposited record (mean of patients) against text value B,0.54,0.470309,-0.0696908,"fraction (measured, not simulated)",descriptive
+C8,median cycles per adaptive patient (reference = counted in the deposited record),2,11,9,cycles,fail
+C8,"median simulated cycle length, resumption to resumption (reference = lower end of the reported range)",91,59,-32,days,fail
+C9,fitted patients with TTP under the ideal rule no earlier than under continuous dosing,32,32,0,patients,pass
+C10,patients for whom R falls over four ideal cycles at alpha_RS = 6 and rises at 2,> 4.5,6,,of 9 evaluable,pass
+C11,"Spearman rho, model TTP (continuous) against clinical TTP, continuous cohort",>= 0.5,0.988383,,n = 15,pass
+C12,"recount of the median clinical TTP, adaptive (measured; nearest of plain and Kaplan-Meier medians)",33.5,30.6,-2.9,months (not a model output),differs
+C12,"recount of the median clinical TTP, control (measured; nearest of plain and Kaplan-Meier medians)",14.3,14.3,0,months (not a model output),confirmed
