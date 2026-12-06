@@ -1,0 +1,110 @@
+audit:
+  id: 2026-12-06-spheroid-voltage-public-goods-gpt-audit
+  rubric_version: "0.1.0"
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor: {id: "GPT-6.2 Sol", label: "GPT-6.2 Sol (blinded assessor)", homepage: "https://openai.com/"}
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: 069e19af
+    environment: {python: "3.15.2", numpy: "2.5.5", scipy: "1.18.1", matplotlib: "3.11.2", pandas: "3.1.2"}
+    note: "Supplied checkpoint; no Git history read. Ran the self-test, targeted default-parameter replay (replay.py), and criterion recount from checked-in result data. No full end-to-end rerender."
+references:
+  archetti2015: {title: "Heterogeneity for IGF-II production maintained by public goods dynamics in neuroendocrine pancreatic cancer", authors: "Marco Archetti, Daniela A. Ferraro, Gerhard Christofori", year: 2015, doi: "10.1073/pnas.1414653112", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4330744/"}
+  archetti2013evol: {title: "Dynamics of growth factor production in monolayers of cancer cells and evolution of resistance to anticancer therapies", authors: "Marco Archetti", year: 2013, doi: "10.1111/eva.12092"}
+  archetti2013bjc: {title: "Evolutionary game theory of growth factor production: implications for tumour heterogeneity and resistance to therapies", authors: "Marco Archetti", year: 2013, doi: "10.1038/bjc.2013.336"}
+  archetti2021: {title: "Collapse of Intra-Tumor Cooperation Induced by Engineered Defector Cells", authors: "Marco Archetti", year: 2021, doi: "10.3390/cancers13153674"}
+  payne2022: {title: "Potassium channel-driven bioelectric signalling regulates metastasis in triple-negative breast cancer", authors: "Payne, Ram, Srinivasan, Le, Levin, Oudin", year: 2022, doi: "10.1016/j.ebiom.2021.103767"}
+  dovmark2017: {title: "Connexin-43 channels are a pathway for discharging lactate from glycolytic pancreatic ductal adenocarcinoma cells", authors: "Dovmark, Saccomano, Hulikova, Alves, Swietach", year: 2017, doi: "10.1038/onc.2017.71"}
+simulations:
+  - id: spheroid-voltage-public-goods
+    name: "Spheroid voltage and public goods"
+    organism: "Generic simulated tumour spheroid; no species or specimen assigned"
+    script: models/2026-spheroid-voltage-public-goods.py
+    output: docs/media/spheroid-voltage-public-goods_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs: [archetti2015, archetti2013evol, archetti2013bjc, archetti2021, payne2022, dovmark2017]
+    summary: >-
+      An assumed contact graph runs two voltage ODEs and a separate producer/non-producer game.
+      The two experimental knobs are assumed cost versus site voltage and sharing radius versus
+      junctional coupling. Inspected the comparison figure, ran the 42-check self-test and a targeted
+      rerun using the default graph, electrical and well-mixed runs, and the first spatial seed per
+      scenario. Used the stored spatial replicates for population summaries.
+    scores:
+      model-fidelity:
+        value: 60
+        rationale: >-
+          The normalized logistic benefit, self-inclusion, and graph-distance interaction group track
+          the accessible source. The 3D topology and fixed voltage fields are named transfers, not the
+          published planar Voronoi model. The clipped fitness-weighted finite process is not the
+          binomial expected-payoff model used as a comparator. Published supplement rule unresolved.
+        evidence:
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [374, 407], note: "Correct normalized sigmoid; comparator solves the binomial expected payoff difference."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [575, 604], note: "Finite independent groups, clipped fitness and batched replacement with duplicate targets."}
+          - {file: datasets/spheroid-voltage-public-goods/metrics.csv, lines: [14, 21], note: "Lowest-ratio comparison misses even the finite untransformed-payoff root."}
+      specimen-match:
+        not_applicable: true
+        value: 50
+        rationale: "Generated geometry intentionally stands for no specimen. Published planar Voronoi snapshots are not a paired specimen or a geometrically equivalent figure; the comparison figure is a schematic and simulation report."
+        evidence:
+          - {file: datasets/spheroid-voltage-public-goods/reference.json, lines: [4, 16], note: "The reference inventory found no paired specimen in the searched sources; comparisons are against theorems and limits."}
+      parameter-expressivity:
+        value: 54
+        rationale: >-
+          Cost is demonstrably monotone at fixed voltage and reversible in sign; the selected coupling
+          sweep moves the thresholded sharing radius. However, the volunteer rule is exactly insensitive
+          to more range once d reaches two, and the radial cost response misses the registered reversal
+          strength. Many inputs are exposed but not jointly shown to control the response over a domain.
+        evidence:
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [435, 478], note: "Both explicit maps and the threshold/range plateau mechanism."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [506, 564], note: "Parent competition is local, with step benefit."}
+          - {file: datasets/spheroid-voltage-public-goods/metrics.csv, lines: [30, 47], note: "Weak reverse radial effect, d=2/d=3 tie, and only three distinct d over the coupling sweep."}
+      morphometric-validation:
+        not_applicable: true
+        value: 50
+        rationale: "There is no empirical target geometry for this generic fixed-site simulation. Graph metrics are computed for the synthetic graph, while literature radii and potentials are context, not paired feature measurements."
+        evidence:
+          - {file: datasets/spheroid-voltage-public-goods/reference.json, lines: [7, 16], note: "The cited spheroid radius series lacks the other model variables and is not paired with the synthetic graph as a morphometric target."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [100, 105], note: "The default fixture uses assumed packing and generated positions, not specimen coordinates."}
+      source-traceability:
+        value: 80
+        rationale: >-
+          The central paper was fetched, and relevant paper sections, texts and hashes are identified.
+          The vendored reference checksum verifies file integrity, not the private library values.
+          The supplementary fitness rule was unresolved despite the public article being accessible.
+        evidence:
+          - {file: datasets/spheroid-voltage-public-goods/SOURCES.json, lines: [5, 23], note: "Pinned authored reference and precise primary article provenance; supplement unresolved."}
+          - {file: datasets/spheroid-voltage-public-goods/SOURCES.json, lines: [210, 248], note: "Private code is precisely attributed but private library not inspected."}
+      code-traceability:
+        value: 82
+        rationale: >-
+          Implementation stages and assumptions are mapped to sources in the entrypoint. The work
+          is weakened by casting a conditional zero-of-advantage order and a payoff identity as
+          established population dynamics, and by conflating the graph volunteer check with the
+          well-mixed law in reference metadata.
+        evidence:
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [20, 55], note: "Source-to-code map, with overstrong description at lines 53–55."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [921, 950], note: "Numeric order cutoffs and whole-graph terminal criterion get proof tags not supplied by the cited Lean lemmas."}
+          - {file: datasets/spheroid-voltage-public-goods/reference.json, lines: [220, 241], note: "Cross-references also link a well-mixed law with spatial criteria."}
+      repro-package:
+        value: 84
+        rationale: >-
+          Deterministic seeds, documented entrypoint, pinned reference file, a repository lock, and
+          per-run data support replay. The generic historical lock is not identified as the environment
+          that generated these run outputs; `run_output.json` lacks software versions. The small
+          self-test passing does not certify the default-condition negative control.
+        evidence:
+          - {file: requirements.lock.txt, lines: [1, 4], note: "Repository-wide environment lock predates this model."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [1110, 1152], note: "Output records parameters, hashes and results but no software versions."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [1168, 1197], note: "Self-test uses a distinct small geometry and seed."}
+          - {file: datasets/spheroid-voltage-public-goods/run_output.json, lines: [140, 147], note: "Default mutant fails the registered detection threshold."}
+    defects:
+      - {id: D1, severity: high, file: models/2026-spheroid-voltage-public-goods.py, lines: [506, 564], what: "S3 is structurally incapable of a strict d=2 to d=3 drop in this volunteer death–birth game: any pair of candidate parents is at distance at most two via the vacancy. If one is a producer, all competing non-producers already obtain the full benefit.", effect_on_result: "For fixed graph, cost and seeds, the update probabilities and entire paths are identical for all d>=2; increasing replication cannot rescue S3. S4 samples one point on this plateau and cannot establish gradation beyond it."}
+      - {id: D2, severity: high, file: models/2026-spheroid-voltage-public-goods.py, lines: [386, 425], what: "The binomial and finite hypergeometric roots use raw expected payoff differences, while the actual finite game samples groups, clips individual fitness nonlinearly and absorbs at either fixation boundary (lines 575–604).", effect_on_result: "G1 misses its tolerance; the default mean conflates pre-absorption behaviour and boundary fixation. G2 and S1 can pass without confirming interior coexistence."}
+      - {id: D3, severity: high, file: models/2026-spheroid-voltage-public-goods.py, lines: [46, 55], what: "Source summary states that the two memory states carry different stable producer shares; the cited theorem orders conditional zeros of advantage and does not prove that both interior roots or stable shares exist.", effect_on_result: "Neither positive kinetic voltage stability nor monotone cost implies two stable producer fractions; proof tags on finite graph outcomes are overstated."}
+      - {id: D4, severity: medium, file: models/2026-spheroid-voltage-public-goods.py, lines: [687, 694], what: "The lexicographic one-way edge mutation on the default geometry produces only a 0.009127 mV mean residual, below the preregistered 0.01 mV cutoff, although the stricter ordinary RC2 test does detect it.", effect_on_result: "V7 fails; the genuine RC2 checks V2 and small-geometry self-test are unaffected."}
+      - {id: D5, severity: medium, file: models/2026-spheroid-voltage-public-goods.py, lines: [777, 804], what: "Shared RNG seeds pair scenarios, but the preregistered SE propagation used at lines 867–881 assumes zero covariance; H-range also reuses the same trajectories for equal d.", effect_on_result: "The uncertainty formula is not a general paired-contrast estimator. Here the registered S1 and S3 comparisons each have at least one constant sample per pair, so this does not change those outcomes."}
+      - {id: D6, severity: low, file: models/2026-spheroid-voltage-public-goods.py, lines: [451, 478], what: "Code enforces a contiguous prefix of above-threshold median shell ratios, whereas model.md defines the largest passing shell without that additional condition.", effect_on_result: "A non-monotone shell profile could give a different d. No such change is needed for the observed default d decisions."}
+      - {id: D7, severity: medium, file: models/2026-spheroid-voltage-public-goods.py, lines: [1037, 1047], what: "The figure's well-mixed panel labels both the root and simulated time averages as stable producer share.", effect_on_result: "The hyperpolarized simulated bar mostly averages fixed all-producer trajectories; the label obscures the distinction between an absorbing outcome and the interior predicted share."}

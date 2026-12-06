@@ -1,0 +1,138 @@
+audit:
+  id: 2026-12-06-zhang-adaptive-abiraterone-gpt-audit
+  rubric_version: "0.1.0"
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor: {id: "GPT-6.2 Sol", label: "GPT-6.2 Sol (blinded assessor)", homepage: "https://openai.com/"}
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: "069e19af"
+    environment: {python: "3.15.2", numpy: "2.5.5", scipy: "1.18.1", matplotlib: "3.11.2"}
+    note: >-
+      User-supplied checkpoint, not verified against Git history. Re-ran --self-test,
+      the primary Python analyses through their calculation functions, two Table 3
+      matrices with the published MATLAB start densities, and targeted endpoint and
+      scheduling checks. Inspected the stored figure; did not rerender, run the full
+      sensitivity suite, execute upstream MATLAB, or invoke the Lean proposal tool.
+references:
+  zhang2017:
+    title: "Integrating evolutionary dynamics into treatment of metastatic castrate-resistant prostate cancer"
+    authors: "J. Zhang, J. J. Cunningham, J. S. Brown, R. A. Gatenby"
+    year: 2017
+    doi: "10.1038/s41467-017-01968-5"
+  zhang2022:
+    title: "Evolution-based mathematical models significantly prolong response to abiraterone in metastatic castrate-resistant prostate cancer and identify strategies to further improve outcomes"
+    authors: "J. Zhang, J. J. Cunningham, J. S. Brown, R. A. Gatenby"
+    year: 2022
+    doi: "10.7554/eLife.76284"
+simulations:
+  - id: zhang-adaptive-abiraterone
+    name: "Adaptive abiraterone: competition, schedules, and PSA"
+    organism: "Homo sapiens (metastatic castration-resistant prostate cancer)"
+    script: models/2017-zhang-adaptive-abiraterone.py
+    output: docs/media/zhang-adaptive-abiraterone_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs: [zhang2017, zhang2022]
+    summary: >-
+      Rebuilds the three-population Lotka–Volterra model with a dynamical PSA marker
+      and the two-population model using total burden as its PSA proxy. Compares
+      policy outputs with author simulations, deposited treatment intervals, and
+      reported radiographic TTP. Re-ran the 45-assertion self-test, the primary
+      matrix and fitted-cohort analyses, and the mathematical diagnostics separately
+      from the CLI that writes files. Scores are uncalibrated rubric ratings.
+    scores:
+      model-fidelity:
+        value: 67
+        rationale: >-
+          Main RHS terms match the two papers, and archived code supports the
+          declared Euler/RK4 and parameter variants. But only 5/10 published
+          finite Table 1 times meet 2%, and the two-population clinical match
+          substitutes a different progression event and fails the exposure and
+          cycling checks. Similarity of the equations is not numerical reproduction.
+        evidence:
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [191, 219], note: "Competition, PSA, and explicit step."}
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [284, 310], note: "Two-population equations and clipped RK4."}
+          - {file: datasets/zhang-adaptive-abiraterone/metrics.csv, lines: [2, 18], note: "Table 1 discrepancies, including 381 versus 323 and both metronomic doses."}
+          - {file: datasets/zhang-adaptive-abiraterone/metrics.csv, lines: [34, 39], note: "Exposure and clinical cycling comparison both fail."}
+      specimen-match:
+        not_applicable: true
+        value: 50
+        rationale: >-
+          The output contains temporal trajectories and outcome plots, not anatomy
+          or rendered specimens. The PSA series is an empirical proxy, not a
+          morphological specimen. Panel C uses a single patient's in-sample,
+          separately normalized comparison.
+        evidence:
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [849, 892], note: "Plots simulated populations and a normalized PSA time series, not form."}
+      parameter-expressivity:
+        value: 65
+        rationale: >-
+          Applied here to the analogous dynamical parameters rather than morphospace.
+          The main rates, capacities, treatment thresholds and integrator settings
+          are configurable; the build varies initialization, competition and
+          integration variants, but does not demonstrate how each parameter
+          independently controls its intended output over a meaningful range.
+          A coefficient-set override also removes the fixed Table 3 matrix keys and
+          the full reporting path assumes both keys exist.
+        evidence:
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [590, 610], note: "Table 3 outputs exist only for exact matrix matches."}
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [628, 645], note: "Table 1 comparison unconditionally indexes both matrix keys."}
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [1000, 1024], note: "Targeted but not systematic sensitivity analyses."}
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [1301, 1343], note: "Broad parameter override surface."}
+      morphometric-validation:
+        not_applicable: true
+        value: 50
+        rationale: >-
+          No shape, spatial measurement or specimen morphometric is represented.
+          PSA, medication exposure, progression and cycle lengths are temporal
+          clinical comparisons, assessed separately in faithfulness.json.
+        evidence:
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [690, 748], note: "Quantitative checks involve only clinical or model time-series endpoints."}
+      source-traceability:
+        value: 94
+        rationale: >-
+          Strong local article, source identifier, license, checksum and numeric
+          provenance. Archived upstream scripts independently matched the recorded
+          bytes. The exact upstream configuration producing the 2017 table remains
+          unresolved, and the deposited clinical plot inputs do not cover the
+          reported adaptive cohort.
+        evidence:
+          - {file: datasets/zhang-adaptive-abiraterone/SOURCES.json, lines: [5, 33], note: "Pinned articles and PSA/treatment deposit."}
+          - {file: datasets/zhang-adaptive-abiraterone/SOURCES.json, lines: [64, 81], note: "Clinical plot-input and license provenance."}
+          - {file: datasets/zhang-adaptive-abiraterone/SOURCES.json, lines: [107, 134], note: "Pinned public MATLAB code provenance."}
+          - {file: datasets/zhang-adaptive-abiraterone/reference.json, lines: [770, 776], note: "Adaptive plot inputs contain 16 unlabeled rows, not the 17 reported."}
+      code-traceability:
+        value: 82
+        rationale: >-
+          RHSs and most defaults identify the original equation or implementation
+          and distinguish source choices from audit-model assumptions. The
+          operational clinical endpoint is documented, but the code/figure
+          does not clearly distinguish a delayed as-coded initialization from an
+          immediate trial rule, or flag incomplete clinical plotting inputs.
+        evidence:
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [81, 123], note: "Defaults distinguish prose, author code, and new assumptions."}
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [323, 363], note: "Rule and explicitly new progression definition, with first-dose timing discrepancy."}
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [893, 908], note: "Observed and simulated event definitions and plot sample sizes not identified in the panel."}
+      repro-package:
+        value: 84
+        rationale: >-
+          Deterministic seeded analyses, checksummed fixtures, working invocation
+          and a self-test reproduced in the supplied environment. The run receipt
+          captures Python and NumPy, not SciPy or Matplotlib versions; C4(d) requires
+          a separate proposal receipt, and the CLI ingests it without checking
+          its binding to this proof or matching law ID.
+        evidence:
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [37, 40], note: "Run, self-test and help commands."}
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [62, 74], note: "Pinned input hashes."}
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [991, 998], note: "External Lean proposal receipt is loaded, not computed or authenticated."}
+          - {file: models/2017-zhang-adaptive-abiraterone.py, lines: [1117, 1127], note: "Run provenance records only part of the Python environment."}
+    defects:
+      - {id: D1, severity: high, file: datasets/zhang-adaptive-abiraterone/metrics.csv, lines: [2, 18], what: "Table 1 recreation misses patient #2's 5% T− times under all policies (381 instead of 323) and both metronomic dose bands.", effect_on_result: "C1 fails; using the archived 2017 source's hard-coded equilibrium rows did not change these outputs."}
+      - {id: D2, severity: high, file: models/2017-zhang-adaptive-abiraterone.py, lines: [353, 364], what: "On-drug return to a simulated baseline with non-falling total burden is not radiographic progression.", effect_on_result: "C5/C6 numerical agreement is only in-sample agreement of different endpoints; C9 and C11 cannot establish clinical or causal benefit."}
+      - {id: D3, severity: high, file: models/2017-zhang-adaptive-abiraterone.py, lines: [700, 729], what: "Ideal rule yields 77.4% off drug, median 11 versus 2 measured resumptions, and 59-day median resumption spacing.", effect_on_result: "C7 and both C8 subtests fail. The ideal-rule comparison uses a different observation window and omits the real clinical stop/restart delays."}
+      - {id: D4, severity: medium, file: models/2017-zhang-adaptive-abiraterone.py, lines: [790, 805], what: "Selects the recount nearest to the published value from three estimators/samples; Appendix 2 table 4 is incomplete and lacks event flags.", effect_on_result: "The partial adaptive recount cannot verify or refute the full 17-person clinical median."}
+      - {id: D5, severity: medium, file: models/2017-zhang-adaptive-abiraterone.py, lines: [323, 349], what: "For t_first > 0 the ideal arm does not turn on at t_first; it waits for simulated burden to exceed baseline.", effect_on_result: "Consistent with the archived MATLAB algorithm but not the wording 'without delay'; it is a simulation-policy difference, not a discovered error in the as-coded transcription."}
+      - {id: D6, severity: medium, file: models/2017-zhang-adaptive-abiraterone.py, lines: [770, 786], what: "C10 changes from the source's hypothetical patient to selected fitted patients with four cycles under both parameters and tests a decline, not near-extinction.", effect_on_result: "A C10 pass does not reproduce the source figure or show near-extinction, durable control, or benefit for all fitted patients."}
+      - {id: D7, severity: medium, file: models/2017-zhang-adaptive-abiraterone.py, lines: [222, 237], what: "A finite integration endpoint is called an equilibrium without checking residuals or convergence across all matrices.", effect_on_result: "One near-boundary positive residue can be counted as low-frequency T− under the post hoc floor threshold even though the nonnegative fixed-point solution there has zero T−."}

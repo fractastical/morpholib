@@ -1,0 +1,110 @@
+audit:
+  id: 2026-12-06-aktipis-dispersal-commons-gpt-audit
+  rubric_version: 0.1.0
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor: {id: "GPT-6.2 Sol", label: "GPT-6.2 Sol (blinded assessor)", homepage: "https://openai.com/"}
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: "069e19af"
+    environment: {python: "3.15.2", numpy: "2.5.5", scipy: "1.18.1"}
+    note: "Prepared checkpoint supplied by the requester; no git history consulted. Reran --self-test (38/38) and --analyze --no-figure on stored runs, independently recomputed C1–C10, and replayed selected stored seeds. Not a complete simulation rerun; individual replay results are in faithfulness.json."
+references:
+  aktipis2012:
+    title: "Dispersal evolution in neoplasms: the role of disregulated metabolism in the evolution of cell motility"
+    authors: "C. Athena Aktipis, Carlo C. Maley, John W. Pepper"
+    year: 2012
+    doi: "10.1158/1940-6207.CAPR-11-0004"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3273626/"
+simulations:
+  - id: aktipis-dispersal-commons
+    name: "Resource depletion and the evolution of cell movement"
+    organism: "None; generic simulated normal and neoplastic somatic cells"
+    script: models/2012-aktipis-dispersal-commons.py
+    output: docs/media/aktipis-dispersal-commons_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs: [aktipis2012]
+    summary: >-
+      An agent-based reimplementation of three published simulation experiments, plus a no-movement control,
+      simplified two-patch recursions, and whole-grid resource bookkeeping. The original source reports simulations,
+      not specimens or measurements. The independent recount reproduced the recorded numerical outcomes: five
+      registered number criteria failed, the cost ordering failed, the paired motility comparisons passed,
+      and the Experiment 1 regression was inconclusive under the registered survival rule.
+    scores:
+      model-fidelity:
+        value: 55
+        rationale: >-
+          The torus, per-cell motility, local draw, reproduction, death, renewal and diffusion capture the published
+          model's structure. The paper does not uniquely fix critical parameters or conventions, and the registered
+          implementation fails to reproduce most quantitative results and reverses the cost trend. The movement-off
+          control is single-type, not a necessity test within the mixed population in the motivating claim.
+        evidence:
+          - {file: models/2012-aktipis-dispersal-commons.py, lines: [215, 302], note: "Core implementation and model decisions."}
+          - {file: datasets/aktipis-dispersal-commons/reference.json, lines: [19, 24], note: "Conflicting published defaults and baseline outcomes."}
+          - {file: datasets/aktipis-dispersal-commons/analyze.txt, lines: [1, 10], note: "Registered extinction, motility, coexistence and cost mismatches."}
+      specimen-match:
+        value: 50
+        not_applicable: true
+        rationale: "No empirical specimen or actual tissue shape is targeted. The comparison figure concerns simulation trajectories and aggregates."
+        evidence:
+          - {file: datasets/aktipis-dispersal-commons/reference.json, lines: [15, 18], note: "Simulation-only reference; no specimen."}
+      parameter-expressivity:
+        value: 54
+        rationale: >-
+          The script exposes and sweeps the principal simulation parameters, and Exp. 2 reproduces the type
+          ordering. Most Exp. 1 settings do not yield surviving motility data, Exp. 2 does not reproduce the
+          reported coexistence pattern, and increasing Exp. 3 cost moves both endpoint motilities in the
+          wrong direction. Credit is for control and exercise of the axes, not for unobserved morphological effects.
+        evidence:
+          - {file: models/2012-aktipis-dispersal-commons.py, lines: [524, 569], note: "Experimental sweeps and alternate renewal/intake readings."}
+          - {file: datasets/aktipis-dispersal-commons/analyze.txt, lines: [1, 8], note: "Survival ceiling and opposite cost ordering."}
+      morphometric-validation:
+        value: 50
+        not_applicable: true
+        rationale: "The study targets counts and movement probabilities of simulated agents, not measured anatomy or morphometrics."
+        evidence:
+          - {file: datasets/aktipis-dispersal-commons/reference.json, lines: [15, 18], note: "No empirical reference or shape measurement."}
+      source-traceability:
+        value: 83
+        rationale: >-
+          Identifiers, access URLs, hashes and figure/table loci are recorded, and I independently retrieved the
+          main paper XML and three cited figures. Numerical figure values are read by eye, several lack a
+          point-level uncertainty or digitization record, and neither original NetLogo nor replicate data is
+          supplied. The corrected renewal provenance is explicit in the checkpoint, but differs from the frozen spec.
+        evidence:
+          - {file: datasets/aktipis-dispersal-commons/SOURCES.json, lines: [3, 37], note: "Paper identifiers, fetch log, and reference checksum/correction."}
+          - {file: datasets/aktipis-dispersal-commons/SOURCES.json, lines: [60, 96], note: "Published figure URLs, hashes and mapping to read-offs."}
+      code-traceability:
+        value: 74
+        rationale: >-
+          The main rules point back to source sections and most ambiguous choices are called assumptions.
+          Gaussian mutation, equal splitting, and the exact newborn death-check treatment are not separately
+          distinguished as implementation choices. The scalar self-test implementation shares those choices.
+          The visual synthesis also extrapolates the two-patch result beyond its hypotheses.
+        evidence:
+          - {file: models/2012-aktipis-dispersal-commons.py, lines: [28, 57], note: "Named source rules versus documented assumptions."}
+          - {file: models/2012-aktipis-dispersal-commons.py, lines: [274, 295], note: "Exact mutation, energy split, and death treatment."}
+          - {file: models/2012-aktipis-dispersal-commons.py, lines: [1150, 1160], note: "Shades beyond c <= 2r while labelling the whole area as favored."}
+      repro-package:
+        value: 76
+        rationale: >-
+          Commands, seeds, raw per-run output and source locking enable the independent recount, and the repo
+          has a dependency lock. That lock does not match the assessed environment exactly; the single-rate
+          benchmark substantially underestimates the recorded complete runtime. Analysis can mark C10 passed
+          with only Experiment 1 present and can accept same-length batches with changed configuration.
+        evidence:
+          - {file: requirements.lock.txt, lines: [1, 3], note: "Lock identifies a different Python version from this audit."}
+          - {file: models/2012-aktipis-dispersal-commons.py, lines: [571, 585], note: "Seed entropy and full resume key."}
+          - {file: models/2012-aktipis-dispersal-commons.py, lines: [655, 663], note: "Analysis selects experiment labels and window, not the complete registered parameter/seed keys."}
+          - {file: models/2012-aktipis-dispersal-commons.py, lines: [909, 927], note: "C10 does not require complete Exp. 2 and Exp. 3 results."}
+          - {file: datasets/aktipis-dispersal-commons/benchmark.txt, lines: [1, 3], note: "Projected 24 min for primary runs under the point estimate."}
+          - {file: datasets/aktipis-dispersal-commons/run.log, lines: [216, 223], note: "Actual primary/control batch elapsed line: 26,961 s."}
+    defects:
+      - {id: D1, severity: high, file: datasets/aktipis-dispersal-commons/analyze.txt, lines: [1, 8], what: "The registered implementation misses key published behaviors, not only numerical tolerances.", effect_on_result: "Eight of ten runs die at c=1.5 and all ten at c=2; C1 is inconclusive, C2–C4 fail, and the published negative cost response reverses. It is an incomplete reproduction."}
+      - {id: D2, severity: high, file: models/2012-aktipis-dispersal-commons.py, lines: [534, 544], what: "The no-movement control removes the normal-cell comparison group.", effect_on_result: "It cannot establish the source claim that increased motility is necessary for high-consuming cells to persist alongside low-consuming cells."}
+      - {id: D3, severity: medium, file: models/2012-aktipis-dispersal-commons.py, lines: [1150, 1160], what: "The shaded region labelled 'moving favoured' extends above the theorem's c <= 2r range and omits the away-patch start condition.", effect_on_result: "The figure marks states as favored for which both strategies can fail before the horizon."}
+      - {id: D4, severity: medium, file: models/2012-aktipis-dispersal-commons.py, lines: [909, 927], what: "C10 can pass on an incomplete batch.", effect_on_result: "A probe removing all Exp. 2/3 runs still reports a C10 pass (60 runs); the supplied complete batch independently passes, so its status does not change."}
+      - {id: D5, severity: medium, file: models/2012-aktipis-dispersal-commons.py, lines: [274, 295], what: "The source specifies mutation mean/SD, splitting and ordering, not a Gaussian law, equal shares or whether an immediate death check applies to a newborn.", effect_on_result: "These implementation choices can affect selection and are not independently validated by the scalar comparison."}
+      - {id: D6, severity: medium, file: datasets/aktipis-dispersal-commons/reference.json, lines: [19, 24], what: "The preregistration misread Table 1's renewal entry; the published rates and cost-zero baseline do not identify a unique protocol.", effect_on_result: "The registered branch is one defensible unit interpretation, but its mismatch does not refute the authors' actual NetLogo implementation."}

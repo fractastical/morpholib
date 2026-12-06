@@ -1,0 +1,351 @@
+audit:
+  id: 2026-12-06-nowak-linear-process-gemini-audit
+  rubric_version: 0.1.0
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor:
+    id: gemini-4-neon
+    label: "Gemini 4 Neon (blinded assessor)"
+    homepage: https://deepmind.google/technologies/gemini/
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: 069e19af
+    environment:
+      python: "3.15.2"
+    note: >-
+      Ran --self-test (26/26 passed, 0.85 s); re-ran A1, A2, A3, A4, A5, A7, A8, A10, B1, B2, B3,
+      E1, E2, E3, E4, X1 and all 12 lean-rule tests at full registered scale (--no-write, 330.6 s),
+      reproducing every stored run_output.json statistic identically; re-ran A6 and A9 at --scale 0.1
+      (2,000 compartments, --no-write, 85.7 s, 8/8 and 2/2 passed) rather than full scale (20,000
+      compartments, ~468 s in stored timing) to stay within the time budget. Independently verified
+      SHA-256 hashes of all 11 vendored and cached files, inspected Nowak 2003 equation images
+      M1.gif-M4.gif and HTML tables, verified source XMLs and extraction claim texts, and compiled
+      both Lean 4 files with #print axioms plus two deliberately broken variants.
+references:
+  nowak2003:
+    title: "The linear process of somatic evolution"
+    authors: "Nowak MA, Michor F, Iwasa Y"
+    year: 2003
+    doi: "10.1073/pnas.2535419100"
+  baker2014:
+    title: "Quantification of crypt and stem cell evolution in the normal and neoplastic human colon"
+    authors: "Baker A-M et al."
+    year: 2014
+    doi: "10.1016/j.celrep.2014.07.019"
+  nicholson2018:
+    title: "Fixation and spread of somatic mutations in adult human colonic epithelium"
+    authors: "Nicholson AM et al."
+    year: 2018
+    doi: "10.1016/j.stem.2018.04.020"
+  ritsma2014:
+    title: "Intestinal crypt homeostasis revealed at single-stem-cell level by in vivo live imaging"
+    authors: "Ritsma L et al."
+    year: 2014
+    doi: "10.1038/nature12972"
+  snippert2014:
+    title: "Biased competition between Lgr5 intestinal stem cells driven by oncogenic mutation induces clonal expansion"
+    authors: "Snippert HJ et al."
+    year: 2014
+    doi: "10.1002/embr.201337799"
+  murai2022:
+    title: "p53 mutation in normal esophagus promotes multiple stages of carcinogenesis but is constrained by clonal competition"
+    authors: "Murai K et al."
+    year: 2022
+    doi: "10.1038/s41467-022-33945-y"
+  abby2023:
+    title: "Notch1 mutations drive clonal expansion in normal esophageal epithelium but impair tumor growth"
+    authors: "Abby E et al."
+    year: 2023
+    doi: "10.1038/s41588-022-01280-z"
+simulations:
+  - id: nowak-linear-process
+    name: "Nowak, Michor & Iwasa (2003) linear process vs Moran process of somatic evolution"
+    organism: "Homo sapiens (colonic crypt, oesophageal epithelium) and Mus musculus (small intestinal crypt)"
+    script: models/2003-nowak-linear-process.py
+    output: docs/media/nowak-linear-process_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs:
+      - nowak2003
+      - baker2014
+      - nicholson2018
+      - ritsma2014
+      - snippert2014
+      - murai2022
+      - abby2023
+    summary: >-
+      Implements exact closed-form/linear-system calculations and stochastic cell-level simulations
+      for the well-mixed Moran process, the 1D linear process (with and without premature apoptosis),
+      one-hit and two-hit mutation accumulation (Eqs. 1-4 and Tables 1-3 of Nowak et al. 2003), and
+      a builder-defined stem-pool variant (I5), then tests the single-stem-cell tissue premise (I4)
+      against summary numbers from four crypt lineage papers and extraction claims on oesophageal
+      mutant clones. We re-ran --self-test (26/26 pass), A1-A5, A7-A8, A10, B1-B3, E1-E4, X1, and
+      all 12 Lean-rule checks at full registered scale (reproducing stored run_output.json exactly),
+      and A6 and A9 at 0.1x scale (8/8 and 2/2 pass).
+    scores:
+      model-fidelity:
+        value: 88
+        rationale: >-
+          High mathematical fidelity to Nowak, Michor & Iwasa (2003). Both the Moran process and the
+          1D linear process (including premature apoptosis and the high-death Moran limit) are
+          simulated at the individual-cell / configuration level using the exact step rules and
+          verified against exact finite-state Markov enumeration in --self-test. Equations 1 to 4
+          in the script match the paper's four equation images (M1.gif-M4.gif) exactly, and Tables 1
+          and 2 are reproduced to every printed digit (excluding the PMC HTML rendering error '10'
+          at r=0.5, N=20). Assumptions not fixed by the paper (parent eligible for removal in Moran;
+          simultaneous pre-step draw of dividing and dying cells under apoptosis; 365.25 days/year;
+          builder's stem-pool variant I5) are clearly labelled. Minor gaps: the two-hit tunnelling
+          branch (Eq. 3 second branch) is evaluated analytically but not simulated; irreversible
+          differentiation / compartment death (Nowak 2003 Fig. 2b) and asymmetric stem-cell DNA
+          mutation rates are not implemented; and slower stem-cell cycling (tau_0 != tau) is only
+          evaluated in closed-form table formulas, not in sim_line_mutation.
+        evidence:
+          - file: models/2003-nowak-linear-process.py
+            lines: [155, 290]
+            note: "Exact formulas for Moran p_up/p_down, rho, mean times, Eq. 1, Eq. 2 chain, Eq. 3 (both branches), and Eq. 4 match M1.gif-M4.gif."
+          - file: models/2003-nowak-linear-process.py
+            lines: [312, 480]
+            note: "Cell-level and count-level stochastic simulators for linear process, apoptosis extension, stem-pool variant, and one-/two-hit mutation processes."
+          - file: models/2003-nowak-linear-process.py
+            lines: [856, 878]
+            note: "A9 simulates only the first branch of Eq. 3; the second (tunnelling) branch is evaluated analytically in B3 only."
+      specimen-match:
+        value: 50
+        not_applicable: true
+        rationale: >-
+          Structurally not applicable: Nowak et al. (2003) is an abstract 1D stochastic birth-death
+          and fixation-probability model over discrete cell indices 1..N rather than a spatial
+          morphogenesis model, and no organismal anatomy, tissue geometry, or specimen image is
+          generated. The source paper contains only schematic diagrams (Figs. 1-2) and tables, and
+          datasets/nowak-linear-process/reference.json explicitly records 'specimens: none found'.
+          The output figure (docs/media/nowak-linear-process_comparison.png) consists entirely of
+          analytical and statistical summary plots.
+        evidence:
+          - file: datasets/nowak-linear-process/reference.json
+            lines: [289, 290]
+            note: "Explicitly records '\"specimens\": \"none found\"' and that every comparison uses published summary numbers with no raw specimen or anatomical data loaded."
+          - file: models/2003-nowak-linear-process.py
+            lines: [1313, 1448]
+            note: "make_figure() produces a six-panel statistical comparison plot (fixation probabilities, fixation times, Eq. 1/Table 2 curves, stem-cell counts, and E3/E4 summaries) with no spatial morphology or specimen rendering."
+      parameter-expressivity:
+        value: 82
+        rationale: >-
+          All model parameters (r, N, a1, a2, u, u1, u2, tau, tau0, Ns, M, years, tolerances, run
+          counts, seed, and --scale) are exposed cleanly via argparse with documented defaults and
+          override reporting. Sweeps visibly demonstrate monotonic control of Moran fixation
+          probability and one-hit accumulation rate by r and N versus invariance of linear fixation
+          at 1/N (Panels a and c), including the crossover fitness r*(N) where linear and Moran
+          one-hit rates cross. Deductions: the stem-pool size N_s in I5 is simulated at only one
+          intermediate setting (N_s=5, N=20; exact enumeration covers N=4, N_s in {1,2,4}), and the
+          stem-cell cycle ratio tau_0/tau is not exposed in the stochastic simulator.
+        evidence:
+          - file: models/2003-nowak-linear-process.py
+            lines: [1589, 1685]
+            note: "Complete CLI parameterization with defaults matching prereg.json and automatic override tracking."
+          - file: models/2003-nowak-linear-process.py
+            lines: [1323, 1379]
+            note: "Panels (a) and (c) sweep r and N, showing monotonic Moran response, flat linear 1/N and 1/2 lines, and crossover r*."
+          - file: models/2003-nowak-linear-process.py
+            lines: [880, 913]
+            note: "A10 exercises only a single simulated stem-pool size (N_s=5, N=20)."
+      morphometric-validation:
+        value: 55
+        rationale: >-
+          Scored rather than marked N/A because the script computes quantitative tissue-kinetic
+          observables (flush times, fixation bounds, stem-cell counts) and compares them directly
+          against published biological values in criteria E1-E4, metrics.csv, and Panels (e)-(f),
+          even though no anatomical morphometrics or raw specimens are used. Strong points:
+          explicitly separates mathematical verification (A1-A10, B1-B3) from empirical tissue
+          testing (E1-E4), reports counter-pointing context (Nicholson on Baker's 3-week implied
+          time), and does not hide the refutation of the single-stem-cell premise. Significant
+          deductions: (1) zero raw specimen/per-crypt/per-clone datasets are loaded ('specimens:
+          none found'); (2) E4 treats Abby et al. 2023's immunostaining-targeted microdissection
+          detection rate (70/86 = 0.81 across 27 NOTCH1-negative and 59 NOTCH1-positive biopsies) as
+          a compartment-fixation share, double-counts a non-independent review-reported TP53 entry
+          by ignoring independent=false, and tests middle-age TP53 prevalence against an age-70
+          bound; (3) E1-E3 rely on neutral/biased-drift model-fitted summary parameters from papers
+          (and a derived WT clone loss in E2) rather than raw empirical distributions; (4) Panel (f)
+          plots incompatible units (days and dimensionless fraction) on an unlabelled shared y-axis,
+          and Panel (e) plots a synthetic midpoint (12) between two distinct definitions (8 effective
+          vs 16 Lgr5+ cells).
+        evidence:
+          - file: datasets/nowak-linear-process/reference.json
+            lines: [220, 243]
+            note: "E4 entries: tp53-oesophagus-seventies is marked independent=false (same review sentence), and notch1-oesophagus uses 70/86 targeted biopsies as compartment share."
+          - file: models/2003-nowak-linear-process.py
+            lines: [1145, 1166]
+            note: "crit_E for E4 omits the e['independent'] filter (unlike E1 at line 1046) and compares middle-age TP53 to the age-70 bound."
+          - file: models/2003-nowak-linear-process.py
+            lines: [1400, 1440]
+            note: "Panel (e) plots midpoint 12 for Ritsma/Snippert (8 vs 16); Panel (f) shares an unlabelled log y-axis between days (E3) and fractions (E4)."
+          - file: datasets/nowak-linear-process/reference.json
+            lines: [289, 290]
+            note: "Explicitly records 'specimens: none found' — no raw per-crypt or per-clone data files were loaded."
+      source-traceability:
+        value: 84
+        rationale: >-
+          Strong provenance tracking: SOURCES.json and reference.json record DOIs, PMIDs, PMCIDs,
+          URLs, retrieval timestamps, licences, byte sizes, and SHA-256 digests for all five primary
+          papers and the four equation images; vendored CC BY XMLs (Nicholson 2018, Snippert 2014)
+          and reference.json are SHA-256 verified fail-closed at startup; outside queries are logged
+          in searches/model-nowak-linear-process.jsonl without personal identifiers; and crit_E
+          programmatically checks locator phrases against the source texts. Deductions: (1) three
+          non-redistributable papers live only in a gitignored cache, and nowak2003_pmc299861.html
+          is dynamically served by PMC with an unstable SHA-256 across fetches; (2) E4 numbers come
+          via extraction claim IDs with file=null and are not phrase-verified by the script, and the
+          TP53 fractions are secondary citations from Murai et al. 2022's introduction rather than
+          traced to the primary Martincorena et al. 2018 source; (3) nowak2003-crypt-count has
+          locator_phrase=null; (4) supplementary raw tables were listed as candidates but not
+          fetched.
+        evidence:
+          - file: datasets/nowak-linear-process/SOURCES.json
+            lines: [1, 159]
+            note: "Full manifest of vendored files, cached files, SHA-256 digests, licences, retrieval times, and PMC dynamic-HTML hash caveat (lines 67-69)."
+          - file: models/2003-nowak-linear-process.py
+            lines: [64, 148]
+            note: "Fail-closed SHA-256 verification for vendored files and conditional verification for cached files."
+          - file: models/2003-nowak-linear-process.py
+            lines: [1031, 1043]
+            note: "Automated locator-phrase check skips E4 entries (file=null) and nowak2003-crypt-count (locator_phrase=null)."
+      code-traceability:
+        value: 91
+        rationale: >-
+          Exceptionally clear code-to-model mapping. Every mathematical function, step rule,
+          simulator, and criterion maps explicitly via comments and docstrings to the relevant
+          equation (Eqs. 1-4), table (Tables 1-3), figure, or text paragraph of Nowak et al. (2003),
+          the matching section of model.md, and the two Lean laws (LEAN_LAWS). Paper definitions,
+          builder assumptions (I5 stem pool, enlarged mutation rates, simultaneous death/division
+          draw), and exploratory checks (X1) are rigorously distinguished. Minor deductions: Eq. 3's
+          boundary case N = 1/sqrt(u2) (= 1000) is assigned to branch 1 via N <= 1/sqrt(u2) (line
+          971) though Eq. 3 states strict inequalities (documented in prereg.json), and crit_E line
+          1148 does not honour the independent=false metadata in reference.json for E4.
+        evidence:
+          - file: models/2003-nowak-linear-process.py
+            lines: [82, 89]
+            note: "Explicit mapping to Lean law IDs and theorem names in MoranFixation.lean and LinearProcess.lean."
+          - file: models/2003-nowak-linear-process.py
+            lines: [155, 353]
+            note: "Direct equation/text/figure citations on every exact formula and step transition function."
+          - file: models/2003-nowak-linear-process.py
+            lines: [969, 974]
+            note: "Boundary N = 1000 = 1/sqrt(u2) assigned to first branch of Eq. 3."
+      repro-package:
+        value: 80
+        rationale: >-
+          Strong deterministic reproducibility: single seed (2003) fanned out via per-criterion
+          SHA-256-derived numpy Generator streams (rng_for), so --only subsets reproduce full-run
+          statistics bit-for-bit (verified across A1-A5, A7-A8, A10, B1-B3, E1-E4). Includes a fast
+          (<1 s) 26-check --self-test with two broken variants, clean CLI flags (--only, --scale,
+          --no-write, --no-figure), override logging, and SHA-256 input pinning. Deductions: (1) no
+          pinned dependency manifest (requirements.txt or lockfile; docstring only names numpy,
+          scipy, matplotlib without versions); (2) full run takes ~9 minutes (541.5 s recorded;
+          A6+A9 take 468 s); (3) fresh clones lack the gitignored cache files and re-fetching
+          nowak2003_pmc299861.html will fail the hardcoded HTML SHA-256 check, reducing phrase
+          verification coverage.
+        evidence:
+          - file: models/2003-nowak-linear-process.py
+            lines: [41, 41]
+            note: "Unpinned dependency note: 'Needs numpy, scipy and matplotlib.'"
+          - file: models/2003-nowak-linear-process.py
+            lines: [620, 622]
+            note: "Per-criterion deterministic RNG streams derived from args.seed and SHA-256(label)."
+          - file: models/2003-nowak-linear-process.py
+            lines: [1455, 1574]
+            note: "26-check deterministic --self-test including exact chain enumeration, hash refusal, and 2 broken variants."
+          - file: datasets/nowak-linear-process/run_output.json
+            lines: [1545, 1558]
+            note: "Stored wall clock 541.5 s (A6 183.0 s, A9 285.1 s)."
+    defects:
+      - id: D1
+        severity: high
+        file: datasets/nowak-linear-process/reference.json
+        lines: [220, 243]
+        what: >-
+          In criterion E4 (also models/2003-nowak-linear-process.py lines 1145-1166), notch1-oesophagus
+          uses 70/86 = 0.81 from Abby et al. (2023) as 'the share of compartments carrying a clone',
+          whereas the source text (tissue-2023-notch1-oesophagus.txt line 24) states these 86 samples
+          were immunostaining-targeted microdissections (27 NOTCH1-negative and 59 NOTCH1-positive
+          areas) in a continuous squamous sheet, not random compartments or tissue-area fractions.
+          Furthermore, crit_E (line 1148) omits the independent filter on E4, double-counting
+          tp53-oesophagus-seventies (marked independent=false, from the same review sentence of
+          Murai et al. 2022) in cells_total=3, uses review-cited rather than measured numbers for
+          both TP53 entries, and compares the middle-age TP53 prevalence against the age-70 bound.
+        effect_on_result: >-
+          Misrepresents an immunostaining-selected biopsy rate as compartment fixation and inflates
+          E4's denominator from 1-2 to 3. Does not change E4's direction (TP53 tissue shares of
+          5-30% still exceed 10x the assumed-u bound 0.0128) or I4's refutation (already refuted
+          independently by E1-E3).
+      - id: D2
+        severity: medium
+        file: models/2003-nowak-linear-process.py
+        lines: [985, 1000]
+        what: >-
+          Criterion B3 (prereg.json line 68) requires every Table 3 entry to be within 1% of M*P(t),
+          which is mathematically incompatible with Nowak et al. (2003) rounding Table 3 entries to
+          integers when the exact value is 0.81674 (printed '1', linear tau_0 = 10): the exact
+          formula matches the printed integer after rounding (equal_to_printed_digits=true) yet
+          fails by -18.3%. This spurious B3 failure also hits an unregistered gap in prereg.json's
+          status rules (lines 1269-1296), forcing I3='mixed' and an uncoded fallback in
+          overall_status. Separately, two values recorded as hand-checked in prereg.json (23539 and
+          'about 179167') differ slightly from the script's recomputed values (23539.56 -> 23540
+          and 179165.09; run_output.json lines 1106-1117).
+        effect_on_result: >-
+          Causes B3 to fail (4/5) and sets I3 to 'mixed' even though Eq. 4 reproduces the paper's
+          printed integer '1' upon rounding; requires deviating from the incomplete registered
+          overall-status rule.
+      - id: D3
+        severity: medium
+        file: models/2003-nowak-linear-process.py
+        lines: [1400, 1440]
+        what: >-
+          In docs/media/nowak-linear-process_comparison.png, Panel (f) plots E3 (days to crypt
+          monoclonality: 8.87 vs 2301-4748 days) and E4 (dimensionless tissue/sample fraction:
+          0.00128 vs 0.05-0.81) on the same logarithmic y-axis with no y-axis label. In Panel (e),
+          ritsma2014 and snippert2014 store two distinct definitions (8 effective central stem cells
+          vs 16 total Lgr5+ cells) as central_low/central_high and plot a central marker at the
+          unmeasured arithmetic midpoint 12.
+        effect_on_result: >-
+          Visual misrepresentation of incompatible physical units on one axis in Panel (f) and of a
+          non-existent central estimate (12) in Panel (e); no effect on numerical pass/fail logic.
+      - id: D4
+        severity: medium
+        file: datasets/nowak-linear-process/reference.json
+        lines: [108, 199]
+        what: >-
+          No raw per-crypt or per-clone datasets are loaded ('specimens: none found', line 289).
+          All E1-E3 reference values labelled kind='measured' are model-fitted parameters inferred
+          by the source authors using neutral- or biased-drift models (Baker 2014, Nicholson 2018,
+          Ritsma 2014, Snippert 2014), and E2's wild-type clone loss (83.75%-87%) is back-calculated
+          as 1 - 0.65/[5,4] from Snippert 2014's model-fitted K-ras survival probability rather than
+          taken from raw wild-type clone-extinction counts.
+        effect_on_result: >-
+          Prevents independent specimen-level validation or uncertainty re-estimation; does not
+          overturn the refutation of the single-stem-cell premise, which is independently supported
+          by qualitative observations in the same papers.
+      - id: D5
+        severity: low
+        file: models/2003-nowak-linear-process.py
+        lines: [76, 80]
+        what: >-
+          Hardcoded SHA-256 for non-vendored cache/nowak2003_pmc299861.html is unstable across
+          fetches because PMC generates the HTML dynamically (documented in SOURCES.json lines
+          67-69), so fresh checkouts that re-download the page will have it rejected for locator
+          verification. Also, Python package dependencies (numpy, scipy, matplotlib) are unpinned
+          (line 41).
+        effect_on_result: >-
+          Does not affect numerical outputs (reference.json is vendored and pinned), but degrades
+          automated phrase verification and environment reproducibility on fresh checkouts.
+      - id: D6
+        severity: low
+        file: models/2003-nowak-linear-process.py
+        lines: [631, 655]
+        what: >-
+          At (r=0.5, N=20), Moran fixation probability is 9.54e-7, so n=200,000 runs yields 0
+          expected-0.19 fixations: A1 assigns binomial_p=1.0 with almost no statistical power to
+          detect deviations below ~1e-5, and A2 cannot evaluate that cell (honestly excluded via
+          a2_min_fixations=100). Separately, A6 and A9 use a relatively loose 10% relative
+          tolerance (~5-10x simulation SE), though small 1-4% biases are physically expected from
+          finite flush/fixation times at enlarged mutation rates.
+        effect_on_result: >-
+          Low power in 1 of 10 A1 cells and 1 unevaluated A2 cell; no effect on overall conclusions.

@@ -1,0 +1,167 @@
+audit:
+  id: 2026-12-06-archetti-igf2-public-goods-gpt-audit
+  rubric_version: 0.1.0
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor: {id: "GPT-6.2 Sol", label: "GPT-6.2 Sol (blinded assessor)", homepage: "https://openai.com/"}
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: 069e19af
+    environment: {python: "3.15.2", numpy: "2.5.5", scipy: "1.18.1", matplotlib: "3.11.2"}
+    note: >-
+      Prepared working copy at the supplied checkpoint; no Git history inspected.
+      Ran --self-test, called the compare-mode analysis functions on the supplied data,
+      replayed all nine figure-reading blocks, independently recalculated selected
+      checks, and sampled full-length spatial runs.
+      All 62 metrics data rows reproduced at the stored precision; all fields of
+      the nine sampled full-length runs matched the 170-run stored suite.
+      The stored comparison image was inspected, not regenerated.
+references:
+  archetti2015:
+    title: "Heterogeneity for IGF-II production maintained by public goods dynamics in neuroendocrine pancreatic cancer"
+    authors: "Marco Archetti, Daniela A. Ferraro, Gerhard Christofori"
+    year: 2015
+    doi: "10.1073/pnas.1414653112"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4330744/"
+simulations:
+  - id: archetti-igf2-public-goods
+    name: "Archetti et al. IGF-II public-goods game"
+    organism: "Mus musculus (Rip1Tag2-derived insulinoma cell lines in vitro)"
+    script: models/2015-archetti-igf2-public-goods.py
+    output: docs/media/archetti-igf2-public-goods_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs: [archetti2015]
+    summary: >-
+      Computes normalized-logistic public-goods payoffs and well-mixed rest points,
+      reanalyzes published plots digitized to scalar observations, and runs an assumed
+      pairwise replacement rule on a spherical Voronoi adjacency graph. The self-test
+      passed all 25 checks. The spatial replay is deterministic on the sampled seeds.
+      Neither passing numerical law checks nor matching a published drawing is
+      independent biological validation. Ratings are uncalibrated, not probabilities.
+    scores:
+      model-fidelity:
+        value: 71
+        rationale: >-
+          Normalized logistic, binomial and finite hypergeometric calculations match
+          the supplement's equations. The spatial graph and one-hop update versus
+          d-hop benefit follow the supplement, but initialization, relative-fitness
+          scale, and timing are assumptions and the paper describes a conflicting
+          main-text rule. C4 cannot identify matched settings. The published Fig. 3
+          drawing does not reproduce under its listed Fig. 3A settings; the code
+          appropriately exposes the mismatch, but it does not rectify it.
+        evidence:
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [119, 164], note: "Normalized benefit and the producer's own contribution are implemented explicitly."}
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [235, 247], note: "Hypergeometric finite-population selection gradient."}
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [399, 459], note: "Spatial alternatives and assumptions alter what is replicated."}
+          - {file: datasets/archetti-igf2-public-goods/metrics.csv, lines: [6, 10], note: "Fig. 4A rest points match within tolerance, unlike the Fig. 3B gain curve at the listed parameters."}
+      specimen-match:
+        not_applicable: true
+        value: 50
+        rationale: >-
+          The modeled observables are population fractions and growth, not anatomical
+          shape. No matched specimen imagery or anatomy is modeled or rendered. The
+          figure compares scalar curves and endpoints; resemblance to published scalar
+          curves is considered under model fidelity, not specimen realism.
+        evidence:
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [1026, 1055], note: "The rendered observations are producer fractions and growth-rate points, with no anatomical render or matched specimen image."}
+      parameter-expressivity:
+        value: 74
+        rationale: >-
+          Cost and diffusion radius are swept with clear directional effects within
+          the chosen scenario; switching the update rule or initial condition changes
+          the outcome materially. h, s, and n affect the benefit and are exposed,
+          but their sensitivity is not mapped systematically for the spatial model;
+          group size and a calibrated biological diffusion distance are not interchangeable.
+        evidence:
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [1282, 1303], note: "Exposed parameters and variants."}
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [858, 870], note: "Primary spatial sweep fixes h and s; sensitivity only at one d and c."}
+          - {file: datasets/archetti-igf2-public-goods/metrics.csv, lines: [33, 44], note: "Producer fraction orders across the simulated cost and range grid."}
+          - {file: datasets/archetti-igf2-public-goods/metrics.csv, lines: [58, 63], note: "Strong update-rule and starting-composition sensitivity."}
+      morphometric-validation:
+        not_applicable: true
+        value: 50
+        rationale: >-
+          Neither the simulation nor the source comparison measures distances, cell
+          shapes, polygons in real cultures, or other specimen morphometrics. The
+          flow-cytometry fractions and growth summaries are quantitative population
+          validation, assessed separately in faithfulness.json.
+        evidence:
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [1040, 1074], note: "The numerical comparisons use growth, mean fitness, and producer fractions; none is a specimen morphometric."}
+      source-traceability:
+        value: 88
+        rationale: >-
+          Resolvable DOI/PMC, hashes and figure-specific coordinates permit source
+          checks. Missing raw replicates, ambiguous Fig. 5 parameters, and an
+          unpinned PDF-derived render limit traceability beyond digitized summaries.
+          A manifest hash verifies integrity, not the interpretation of a panel.
+        evidence:
+          - {file: datasets/archetti-igf2-public-goods/SOURCES.json, lines: [3, 22], note: "Source identity, redistribution boundary and retrieval history."}
+          - {file: datasets/archetti-igf2-public-goods/SOURCES.json, lines: [39, 67], note: "URLs, checksums and source limitations."}
+          - {file: datasets/archetti-igf2-public-goods/reference.json, lines: [3952, 3999], note: "Auditable pixel calibration and plateau ambiguity."}
+          - {file: datasets/archetti-igf2-public-goods/reference.json, lines: [4150, 4200], note: "Parameter assumptions and uncertain heat-map cell mapping."}
+      code-traceability:
+        value: 82
+        rationale: >-
+          Equations and rule choices are identified with source sections and code
+          labels; comparison code exposes major assumptions. The A1 label is wider
+          than the actual tests of the mathematical conclusions, and several
+          empirical quantities are proxies, particularly quartiles of final
+          frequencies shifted by a single start and the pooled Fig. 5C pixel level.
+        evidence:
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [25, 55], note: "Equation, update rule and law map."}
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [275, 330], note: "Tests mix numerical root classification with weaker one-sided proof conclusions and omit some cases."}
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [615, 625], note: "The sign proxy and actual arithmetic are explicit."}
+          - {file: datasets/archetti-igf2-public-goods/digitise.py, lines: [537, 557], note: "Late-time plateau is a dark-pixel statistic, not a matched per-seed late-window mean."}
+      repro-package:
+        value: 75
+        rationale: >-
+          Fixed seeds, documented commands, a passing self-test, and cached inputs
+          allow numerical replay in the provided environment. The repository lock
+          does not pin the Python/scientific stack used here. The digitizer may use
+          a cached PDF render without pinning it, and compare-mode reuse accepts
+          cached simulations without validating their script hash or run identities.
+        evidence:
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [74, 81], note: "Documented entry points."}
+          - {file: requirements.lock.txt, lines: [1, 23], note: "Repository-wide lock targets a different Python/NumPy environment."}
+          - {file: requirements.lock.txt, lines: [39, 43], note: "Locked SciPy differs from the checked environment."}
+          - {file: datasets/archetti-igf2-public-goods/digitise.py, lines: [90, 99], note: "PDF checked, intermediate rendered PNG trusted as-is."}
+          - {file: models/2015-archetti-igf2-public-goods.py, lines: [1346, 1367], note: "Reuse checks N/rounds/window/runs/seed but ignores current script hash."}
+    defects:
+      - id: D1
+        severity: high
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [913, 932]
+        what: "C4 forces a fail/pass using unmatched Fig. 5C/D parameters, even though no compared panel fully specifies the run settings. The Fig. 5C estimate also pools persistent curves over a different window (digitise.py:537–557)."
+        effect_on_result: "Records 4/13 within tolerance as a failed matched replication. It is an exploratory mismatch under assumptions, not an evaluable registered matched check; reading C changes to supported under the registered rule when C4 is inconclusive."
+      - id: D2
+        severity: high
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [740, 773]
+        what: "B4 uses drawn replicate SD as mean uncertainty and perturbs observed means with independent Gaussian noise; the interval is model-sensitive, not a raw-data sampling interval. The decision rule picks fail even though the same estimate activates the inconclusive clause."
+        effect_on_result: "The curve does not establish a positive-concentration inflection, but k about 0.70 with a resampling interval crossing 1 is not decisive evidence against it. Rule precedence changes the empirical interpretation from mixed to inconclusive."
+      - id: D3
+        severity: high
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [615, 686]
+        what: "B1 passes on absence of forbidden patterns, even when no serum level exhibits both clear signs; B2 likewise excludes one kind of clear reversal but does not estimate both edges of a model selection band. The error bars used are final-frequency quartiles shifted by the initial dot, not paired change uncertainty."
+        effect_on_result: "Registered B1/B2 pass as weak ordering checks; they do not establish a threshold, a two-sided selection pattern or a mechanistic serum effect."
+      - id: D4
+        severity: medium
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [530, 608]
+        what: "Only Fig. 4A rest points formally enter the drawing check. Fig. 3A prints costs that the registered grid misses, and the Fig. 3B discrepancy against the Fig. 3A legend is relegated to an exploratory result."
+        effect_on_result: "The narrow A status can pass without reproducing both model drawings promised in the analysis/specification."
+      - id: D5
+        severity: medium
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [174, 198]
+        what: "An exact sampled root is classified as degenerate without checking the two neighboring signs; unbracketed roots are missed."
+        effect_on_result: "The wider solver claim is false outside tested cases. The simple volunteer game n=2, c=0.5 has a stable mixed root at 0.5, which the solver labels degenerate. No demonstrated change to A2."
+      - id: D6
+        severity: medium
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [1346, 1367]
+        what: "Stored-run reuse compares only coarse settings, not the script SHA-256, full task settings or seed identities."
+        effect_on_result: "Future replays may silently analyze stale data. Independently checked this checkpoint's task identities and sampled runs; no discrepancy from cache reuse was demonstrated here."

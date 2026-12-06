@@ -1,0 +1,112 @@
+audit:
+  id: 2026-12-06-bistable-vmem-normalization-gpt-audit
+  rubric_version: "0.1.0"
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor: {id: GPT-6.2 Sol, label: "GPT-6.2 Sol (blinded assessor)", homepage: "https://openai.com/"}
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: "069e19af"
+    environment: {python: "3.15.2"}
+    note: "Prepared assessment copy at the supplied checkpoint; no history consulted. Re-ran --self-test, report generation on the stored stages, one front, the failed V10 ring case, the default E6 profile, four ensemble settings, and the deciding X1 simulation on the local graph. No complete study sweep; private precedent not inspected."
+references:
+  chernet2016: {title: "Use of genetically encoded, light-gated ion translocators to control tumorigenesis", authors: "Chernet BT, Adams DS, Lobikin M, Levin M", year: 2016, doi: "10.18632/oncotarget.8036"}
+  chernet2013: {title: "Transmembrane voltage potential is an essential cellular parameter for the detection and control of tumor development in a Xenopus model", authors: "Chernet BT, Levin M", year: 2013, doi: "10.1242/dmm.010835"}
+  chernet2014: {title: "Long-range gap junctional signaling controls oncogene-mediated tumorigenesis in Xenopus laevis embryos", authors: "Chernet BT, Fields C, Levin M", year: 2014, doi: "10.3389/fphys.2014.00519"}
+  blackiston2011: {title: "Transmembrane potential of GlyCl-expressing instructor cells induces a neoplastic-like conversion of melanocytes via a serotonergic pathway", authors: "Blackiston D, Adams DS, Lemire JM, Lobikin M, Levin M", year: 2011, doi: "10.1242/dmm.005561"}
+  law2015: {title: "Bioelectric memory: modeling resting potential bistability in amphibian embryos and mammalian cells", authors: "Law R, Levin M", year: 2015, doi: "10.1186/s12976-015-0019-9"}
+simulations:
+  - id: bistable-vmem-normalization
+    name: "Bistable membrane voltage and neighbour normalization"
+    organism: "Xenopus laevis embryos and tadpoles (experimental motivation only; simulated graphs are idealized)"
+    script: models/2016-chernet-bistable-vmem-normalization.py
+    output: docs/media/bistable-vmem-normalization_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs: [chernet2016, chernet2013, chernet2014, blackiston2011, law2015]
+    summary: >-
+      Integrates an assumed cubic voltage law with passive coupling and optional current drives.
+      I inspected the comparison figure, ran the self-test, regenerated the report from stored
+      stages, independently recounted the ensemble, and spot-checked numerical runs. The
+      theory checks are distinct from embryo outcomes; simulated voltage threshold crossings
+      do not measure morphological normalization.
+    scores:
+      model-fidelity:
+        value: 67
+        rationale: >-
+          The cubic, graph current, and signed drive match the stated model, with the clamp and
+          front spot checks behaving as expected. This is a new idealized model, not an equation
+          reproduction of the optogenetics experiment or of the conductance-based Law–Levin
+          model. After-formation selection uses the untreated future outcome, and the stated
+          local pinning bound does not imply a stationary mixed patch.
+        evidence:
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [97, 108], note: "Cubic and its potential are explicit."}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [174, 189], note: "Passive Laplacian drift and analytic Jacobian."}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [747, 768], note: "Future untreated outcome gates which after-formation cases are simulated."}
+      specimen-match:
+        not_applicable: true
+        value: 50
+        rationale: "No reconstructed specimen or simulated morphological output to compare with a real embryo image; the rendered panels are theory, voltage and incidence plots."
+        evidence:
+          - {file: datasets/bistable-vmem-normalization/reference.json, lines: [4, 13], note: "The reference inventory found no matched specimens; the comparisons use theory, aggregate text values and a separate simulation."}
+      parameter-expressivity:
+        value: 75
+        rationale: >-
+          Asymmetry, coupling, patch size, drive and timing are adjustable, and the principal
+          parameter sweeps visibly expose changes. Coupling does not imply one universal
+          monotone biological response; the V7 threshold is zero at all but the weakest tested
+          nonzero coupling because the selected patch already normalizes. The empirical
+          amplitude saturates the prevention ensemble, so it has little resolving power.
+        evidence:
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [1943, 1989], note: "Geometry, initial patch, asymmetric threshold, coupling and pulse controls."}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [817, 854], note: "Threshold bisection returns zero for a patch that normalizes without treatment."}
+          - {file: datasets/bistable-vmem-normalization/metrics.csv, lines: [23, 29], note: "Threshold sweep and saturated treatment checks."}
+      morphometric-validation:
+        not_applicable: true
+        value: 50
+        rationale: "There is no morphological output or matched quantitative specimen geometry. Incidence and voltage-threshold comparisons are not morphometrics."
+        evidence:
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [1798, 1810], note: "The critical-radius panel compares simulated lattice radii with a theoretical estimate, not morphometrics measured on embryo specimens."}
+      source-traceability:
+        value: 82
+        rationale: >-
+          Primary references have DOI/PMC locators; the two packaged texts are hashed, and
+          I verified a sample against source text and the 2016 XML. A key calibration and
+          comparator remain private. Aggregate reference provenance is largely explicit,
+          but E2 borrows another experiment's baseline and E6 compares different observables.
+        evidence:
+          - {file: datasets/bistable-vmem-normalization/SOURCES.json, lines: [6, 42], note: "Source identifiers, retrieval times, digests and line locators."}
+          - {file: datasets/bistable-vmem-normalization/SOURCES.json, lines: [95, 106], note: "Private method/defaults provenance and local formal source; private library not inspected."}
+          - {file: datasets/bistable-vmem-normalization/reference.json, lines: [25, 38], note: "Explicitly different-study prevention baseline and distance comparator."}
+      code-traceability:
+        value: 85
+        rationale: >-
+          Equations, parameter units, graph generation, theory checks and result calculation
+          are locally identifiable. The report's study-wide V6 label exceeds the paths which
+          send data to the tracker, and the figure/report's cross-paper comparisons require
+          interpretation beyond the source annotations.
+        evidence:
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [7, 25], note: "Dimensional and scaled equations, formal source and explicit additions."}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [548, 573], note: "Front speed estimated from the slope of total voltage mass, not by tracking the half-height crossings."}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [1612, 1619], note: "V6 aggregates only stages that supply tracker counters."}
+      repro-package:
+        value: 84
+        rationale: >-
+          Documented CLI, seeded execution, source hashes, stored stages and a repository-wide
+          dependency lock support reruns. The stored stage script digest differs from the
+          available script digest and no exact stage-era script was verified in this assessment.
+          Full trajectories and whole-study tracker evidence are not stored; the sample reruns
+          and regenerated report do not constitute a fresh sweep.
+        evidence:
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [30, 39], note: "Documented self-test, single run, stage, study, and report invocations."}
+          - {file: requirements.lock.txt, lines: [1, 4], note: "Generic audit lock records Python platform and install instructions; not proof of this run's environment."}
+          - {file: datasets/bistable-vmem-normalization/stages/verify.json, lines: [789, 798], note: "Stage seed/command/hash and aggregate tracker counters; stored hash differs from current script."}
+    defects:
+      - {id: D1, severity: high, file: models/2016-chernet-bistable-vmem-normalization.py, lines: [756, 768], what: "After-formation selection looks at the final untreated outcome, rather than eligibility at treatment time.", effect_on_result: "Control normalization is zero by selection; E4 cannot be interpreted as the experimental treatment-minus-control effect on established tumours."}
+      - {id: D2, severity: high, file: models/2016-chernet-bistable-vmem-normalization.py, lines: [1612, 1619], what: "V6 labels partial counters as coverage of every study run; front, direct verification integrations, the initial X1 interval and reach are not fed to the tracker.", effect_on_result: "Zero reported violations is valid for monitored samples only, not a verified study-wide pass."}
+      - {id: D3, severity: high, file: models/2016-chernet-bistable-vmem-normalization.py, lines: [678, 688], what: "V10 requires a stationary mixed patch from a non-normalization bound on one seeded cell.", effect_on_result: "The registered 9/9 test fails (8/9): the independent a=0.30 ring rerun spreads to all 50 cells; this is not a refutation of the one-cell lower bound."}
+      - {id: D4, severity: medium, file: models/2016-chernet-bistable-vmem-normalization.py, lines: [1370, 1393], what: "E7 compares saturated responses in different survivor subsets after the registered fallback.", effect_on_result: "The nominal pass (10/10 vs 1/1; fourfold difference in simulated coupling) does not test equivalence to the blocker experiment or a fixed matched cohort."}
+      - {id: D5, severity: medium, file: datasets/bistable-vmem-normalization/reference.json, lines: [37, 40], what: "A scale of effect on tumour incidence is compared with a 1 mV electrotonic threshold.", effect_on_result: "E6 fails as registered, but cannot reject all gap-junction-dependent or other long-range signaling in embryos."}
+      - {id: D6, severity: medium, file: models/2016-chernet-bistable-vmem-normalization.py, lines: [770, 779], what: "The documented supplemental ensemble shortcut check differs from code: one prevention run with the last (strongest default) amplitude, no after-formation arm.", effect_on_result: "The reported check count cannot support the advertised breadth of shortcut validation; exact monotonicity of the continuous model still supports the shortcut."}
+      - {id: D7, severity: medium, file: models/2016-chernet-bistable-vmem-normalization.py, lines: [661, 669], what: "Unregistered V9 condition requires numerical escape from an exactly invariant stable line of the unstable mixed equilibrium.", effect_on_result: "A symmetry-preserving solver can fail the extra condition despite correctly finding the unstable root. The root and positive eigenvalue still pass the registered requirement."}

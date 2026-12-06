@@ -1,0 +1,356 @@
+audit:
+  id: 2026-12-06-archetti-igf2-public-goods-gemini-audit
+  rubric_version: 0.1.0
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor:
+    id: gemini-4-neon
+    label: "Gemini 4 Neon (blinded assessor)"
+    homepage: https://deepmind.google/technologies/gemini/
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: 069e19af
+    environment:
+      python: "3.15.2"
+    note: >-
+      Ran --self-test (25/25 passed), re-ran 3 sampled spatial simulations from
+      spatial_runs.json (primary d=1 c=0.01 seed=20151833; primary d=3 c=0.02
+      seed=20172833; rule=imitation d=3 c=0.02 seed=20651833; all 3 reproduced
+      bit-for-bit, max diff 0.0), ran --mode compare --reuse-spatial --no-figure
+      (reproducing all 14 criteria and metrics.csv), independently recomputed
+      A2/A3/B1-B6/C1-C4 and the Fig. 3B/3C/5D digitization checks from cached
+      images and reference.json, and compiled all 5 Lean laws (with #print axioms)
+      plus 5 deliberately broken variants. Did not re-run the full 170-run
+      spatial sweep (would exceed the compute budget under host load) or
+      re-run render.swift.
+
+references:
+  archetti2015:
+    title: "Heterogeneity for IGF-II production maintained by public goods dynamics in neuroendocrine pancreatic cancer"
+    authors: "Marco Archetti, Daniela A. Ferraro, Gerhard Christofori"
+    year: 2015
+    doi: "10.1073/pnas.1414653112"
+  archetti2013:
+    title: "Evolutionary game theory of growth factor production: implications for tumour heterogeneity and resistance to therapies"
+    authors: "Marco Archetti"
+    year: 2013
+    doi: "10.1038/bjc.2013.336"
+
+simulations:
+  - id: archetti-igf2-public-goods
+    name: "Nonlinear public goods game of IGF-II production in neuroendocrine pancreatic cancer"
+    organism: "Mus musculus (Rip1Tag2 insulinoma beta-tumor cell lines +/+ and -/-)"
+    script: models/2015-archetti-igf2-public-goods.py
+    output: docs/media/archetti-igf2-public-goods_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs:
+      - archetti2015
+      - archetti2013
+    summary: >-
+      Implements the well-mixed nonlinear public goods game (normalized logistic
+      benefit, binomial payoffs, gain curve, finite-population hypergeometric
+      gradient, replicator ODE), verifies five Lean-formalized algebraic/order
+      laws on the solver output, compares well-mixed predictions and fits
+      against bitmap readings digitized from Figs. 1A, 2, 3B, 3C, 4A, 4C and S1
+      of Archetti, Ferraro & Christofori (2015), and runs a 1,000-node spherical
+      Voronoi-graph spatial public goods simulation (stochastic, imitation, and
+      death-birth update rules) compared against Figs. 5C and 5D. Re-ran
+      --self-test (25/25 pass), 3 exact-match spatial replications, and full
+      --mode compare --reuse-spatial.
+    scores:
+      model-fidelity:
+        value: 78
+        rationale: >-
+          The well-mixed game equations (normalized logistic benefit, binomial
+          payoffs, gain function, hypergeometric finite-population gradient)
+          faithfully implement Archetti et al. (2015) Methods and SI and match
+          Fig. 4A's rest points (0.0533 vs 0.068; 0.3061 vs 0.3109) and
+          mean-fitness peak (0.578 vs 0.574). The script also uncovered a genuine
+          mismatch in the paper's Fig. 3 legend (h=0.2, s=10, n=30 peaks at
+          0.0851 vs ~0.326 drawn). However, two substantive fidelity gaps reduce
+          the score: (1) the primary spatial stochastic simulation misses 9 of
+          13 digitized Fig. 5C/5D targets by more than 0.10 (e.g., 0.619 vs
+          0.469 for Fig. 5C and 0.498 vs 0.000 at d=3, c=0.05), whereas the
+          imitation sensitivity rule hits 0.435 and death-birth fixes at 1.000,
+          showing unresolved implementation/parameter mismatch with the paper's
+          spatial runs; (2) B7 fits dx/dt = k*x*(1-x)*(g(x)-c_m) with a single
+          time scale k across all serum levels and c_m >= 0, ignoring that serum
+          modulates the benefit scale beta_m (which multiplies both the rate and
+          the ratio c/beta_m), causing 1%-4% FBS to collapse identically onto
+          c = 0 (RMSE 0.0644 > 0.040). In addition, beta_selection = 1 is
+          attributed to Fig. S2 in the script and reference.json, contradicting
+          model.md (the paper's SI overloads beta for max benefit and selection
+          intensity).
+        evidence:
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [130, 248]
+            note: "Well-mixed benefit, Game payoffs/gain, root solver, replicator ODE, and finite-population hypergeometric gradient."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [399, 480]
+            note: "Spherical Voronoi spatial simulation; stochastic/imitation/death-birth rules with assumed M=1+c and per-node group normalization."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [814, 855]
+            note: "B7 calibration with shared k across all 10 serum levels, causing 4/10 costs to hit the lower bound 0."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [61, 63]
+            note: "Attributes beta_selection = 1 to Fig. S2 caption, conflicting with model.md line 75."
+      specimen-match:
+        value: 50
+        not_applicable: true
+        rationale: >-
+          No biological specimen, anatomy, or spatial morphology image is
+          simulated or rendered. As recorded in reference.json (line 639,
+          "specimens: none"), this model computes population-frequency dynamics,
+          dose-response curves, and scalar producer fractions on an abstract
+          Voronoi graph; its output figure is a 6-panel quantitative data plot
+          rather than a morphological rendering comparable side-by-side to
+          organismal specimens.
+        evidence:
+          - file: datasets/archetti-igf2-public-goods/reference.json
+            lines: [5, 5]
+            note: "Explicitly records 'specimens: none' (no biological specimen or raw specimen data)."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [975, 1077]
+            note: "make_figure renders a 6-panel quantitative data plot (curves, scatter points, summary fractions) with no anatomical or morphological specimen rendering."
+      parameter-expressivity:
+        value: 82
+        rationale: >-
+          All major game and spatial parameters (h, s, c, n, volunteer limit,
+          Z, beta, N, d, rule, rounds, window, runs, init-nonproducers, M,
+          seed) are exposed on the CLI with clear defaults. Sweeps over c and d
+          produce clean, strictly monotonic responses in both well-mixed (A1)
+          and spatial (C2, C3: zero reversals across 12 grid points) outputs.
+          Deductions: the spatial comparison fixes h=0.5, s=20 rather than
+          sweeping h across the Fig. 5D phase map; Z and beta are exercised
+          only in --mode wellmixed; and the death-birth sensitivity rule
+          collapses to fixation (1.0 in 10/10 runs) at d=3, c=0.02.
+        evidence:
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [1279, 1304]
+            note: "Full CLI parameter interface with provenance tags in help text."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [858, 912]
+            note: "Spatial sweep over d in {1,2,3}, c in {0.01,0.02,0.05,0.1}, and 5 sensitivity variants at d=3, c=0.02."
+      morphometric-validation:
+        value: 64
+        rationale: >-
+          Quantitative validation is structured around 14 pre-registered
+          criteria (A1-A3, B1-B7, C1-C4) with explicit reading-error bands,
+          parametric bootstrap CIs (B4), and multi-run SEs (C2-C3), and the
+          script transparently flags when raw data are absent or trajectories
+          are unreadable. Significant defects lower the score: (1) digitise.py
+          has an undocumented box-extraction bug that collapses 4 visible
+          Fig. 3C IQR boxes to zero width (q25 == q75 == final) whenever the
+          mean dot lies outside the box; (2) two distinct blue day-5 dots at
+          10% FBS (init=0.3523 and 0.2550) merge into one connected component
+          at row 808.2 (final=0.223), misclassifying init=0.2550 as 0 instead
+          of -; (3) Fig. 3B y-calibration stretches the c=0.2 line to 0.211
+          (+5.5%); (4) B1 passes vacuously with 0 sign changes in all 10 serum
+          curves because it does not require any sign change; (5) B3's
+          evaluated_on_end_runs_only forces the green seeding group into
+          surv_groups even when absent by hue, dropping 5% FBS's range ratio
+          from 0.613 (fail) to 0.485 (pass); (6) B4 has an unresolved clash
+          between its fail and inconclusive clauses; and (7) C4 fails 9/13
+          comparisons. All empirical references are single-reader bitmap
+          digitizations.
+        evidence:
+          - file: datasets/archetti-igf2-public-goods/digitise.py
+            lines: [215, 236]
+            note: "Fig. 3C box scan starts at y5 and sets q75=q25=fq(y5) when white[y5, c] is true, collapsing 4 visible IQR boxes to zero width."
+          - file: datasets/archetti-igf2-public-goods/digitise.py
+            lines: [187, 214]
+            note: "Connected-component dot detection merges two adjacent 10% FBS day-5 blue dots into one blob at row 808.2."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [650, 668]
+            note: "B1 passes with 0/10 serum levels showing both a clear rise and a clear fall."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [700, 736]
+            note: "B3 correctly returns inconclusive on unreadable trajectories, but evaluated_on_end_runs_only forces 'green' into surv_groups."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [914, 933]
+            note: "C4 fails with only 4/13 simulated means within 0.10 of Fig. 5C/5D readings."
+      source-traceability:
+        value: 85
+        rationale: >-
+          SOURCES.json provides full bibliographic identifiers (DOI, PMCID,
+          PMID), exact download URLs, byte counts, SHA-256 checksums, retrieval
+          timestamps, license analysis (explaining why PNAS figures are cached
+          outside git), and a logged raw-data availability check. Both
+          digitise.py and the model script enforce SHA-256 verification.
+          Deductions: digitise.py overwrites SOURCES.json in place to refresh
+          reference.json's SHA-256 on every run (weakening checksum
+          immutability); beta_selection attribution conflicts between script/
+          reference.json and model.md; and SI PDF retrieval required a manual
+          browser fetch past an interstitial.
+        evidence:
+          - file: datasets/archetti-igf2-public-goods/SOURCES.json
+            lines: [1, 191]
+            note: "Complete provenance manifest with URLs, SHA-256 digests, timestamps, license notes, and raw_data_check."
+          - file: datasets/archetti-igf2-public-goods/digitise.py
+            lines: [644, 656]
+            note: "Self-mutating checksum write-back into SOURCES.json."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [493, 520]
+            note: "SHA-256 verification of reference.json before loading."
+      code-traceability:
+        value: 88
+        rationale: >-
+          Strong inline traceability: header maps [EQ1]-[EQ6], [NET], [GRP],
+          [UPD], and [LEN] directly to sections and figures of Archetti et al.
+          (2015) and its SI; every unstated modelling choice is tagged
+          [assumed] both inline and in ASSUMED; and all 5 Lean laws are linked
+          by exact law ID and Lean file path. Minor deductions: line 62 cites
+          Fig. S2 for beta_selection = 1 inconsistently with model.md; digitise.py
+          omits the zero-width box fallback and merged-dot failure from its
+          known_defects list; and provenance hardcodes the prereg git commit.
+        evidence:
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [1, 90]
+            note: "Header mapping equations, network construction, update rules, and Lean laws to paper sources."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [253, 351]
+            note: "Explicit per-law verification functions mirroring the five Lean statements."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [1259, 1276]
+            note: "Explicit ASSUMED inventory."
+      repro-package:
+        value: 80
+        rationale: >-
+          Deterministic seeds (base 20151833), 25/25 passing --self-test checks
+          including checksum tamper-rejection, bit-for-bit reproducibility
+          verified on 3 sampled spatial runs (diff 0.0), clean --reuse-spatial
+          mode, and full runtime provenance (Python/NumPy/SciPy versions,
+          SHA-256s, CLI arguments). Deductions: no pinned dependency lockfile
+          for the model environment; Fig. S1 digitization depends on a macOS-
+          only Swift helper (render.swift using PDFKit/AppKit) and manual
+          browser download of the SI PDF; B7's nested 600-step RK4 least-squares
+          fit is slow (~8.5 min under contention even with --reuse-spatial);
+          and digitise.py mutates SOURCES.json in place.
+        evidence:
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [1083, 1189]
+            note: "25 deterministic self-tests including SHA-256 refusal test."
+          - file: datasets/archetti-igf2-public-goods/render.swift
+            lines: [1, 20]
+            note: "macOS-only PDFKit/AppKit renderer required to reproduce Fig. S1 digitization."
+          - file: models/2015-archetti-igf2-public-goods.py
+            lines: [1348, 1366]
+            note: "Spatial run caching/reuse keyed on N, rounds, window, runs, seed."
+    defects:
+      - id: D1
+        severity: high
+        file: datasets/archetti-igf2-public-goods/digitise.py
+        lines: [215, 236]
+        what: >-
+          Fig. 3C quartile-box extractor scans vertically from the day-5 dot
+          row y5 at dx in {-7,-6,6,7}; whenever the dot lies outside its IQR
+          box (so white[y5, c] is True), it skips all columns and sets
+          q75 = q25 = final (zero quartile width). Visually verified on
+          pnas.1414653112fig03.jpg to drop 4 real IQR boxes (2% init=0.6461,
+          4% init=0.4517, 5% init=0.4517, 5+IGF-II init=0.4514), omitted from
+          known_defects.
+        effect_on_result: >-
+          Artificially shrinks error bars to the reading error alone for those
+          4 points (making them easier to classify as clearly signed). For the
+          3 serum 1-10% points, the missing boxes lie above the dot so their '+'
+          signs do not flip, and the 5+IGF-II point is outside B1/B2, so B1/B2
+          outcomes are unchanged; however, reference.json contains false zero-
+          width quartiles.
+      - id: D2
+        severity: medium
+        file: datasets/archetti-igf2-public-goods/digitise.py
+        lines: [187, 214]
+        what: >-
+          At 10% FBS in Fig. 3C, connected-component dot detection merges two
+          adjacent blue day-5 dots (around rows 805 and 812) into a single
+          component at row 808.2, causing both init=0.3523 and init=0.2550 to
+          snap to the identical final=0.223 and joined box. Also 5% FBS
+          init=0.1677 has a blue line (decrease in figure) but reads
+          final=0.1692 > 0.1677, and two points (1% and 3% init=0.352) fail to
+          snap to a dot.
+        effect_on_result: >-
+          Misclassifies 10% FBS init=0.2550 as '0' instead of '-' (reducing
+          clearly signed count at 10% FBS from 9 to 8) and introduces small
+          bias into B7 residuals at 10% FBS.
+      - id: D3
+        severity: medium
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [814, 855]
+        what: >-
+          B7 fits dx/dt = k*x*(1-x)*(g(x)-c_m) with a single shared time scale
+          k across all 10 serum levels and c_m >= 0, rather than letting serum
+          modulate the benefit amplitude beta_m (which scales both rate and
+          c/beta_m). Additionally, line 840 checks non_decreasing (d >= -1e-9)
+          rather than strictly_increasing for the fail clause, allowing 4
+          serum levels pegged at c = 0 to count as "ordered".
+        effect_on_result: >-
+          1%-4% FBS collapse onto c ~ 0 and predict identical trajectories
+          despite distinct data, inflating RMSE to 0.0644 (above the 0.040
+          threshold) and yielding B7='inconclusive' ('ordered, poor fit') even
+          though costs are flat at 0 across 40% of the serum range.
+      - id: D4
+        severity: medium
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [650, 668]
+        what: >-
+          B1 as pre-registered and implemented only forbids '+,-,+' or >2 sign
+          changes; it passes even though 0 of 10 serum levels exhibit both a
+          clearly positive and a clearly negative point (every serum curve has
+          0 sign changes).
+        effect_on_result: >-
+          B1 passes vacuously without evidencing the nonlinear game's predicted
+          '- , + , -' (or even one-change) frequency dependence at any single
+          serum level.
+      - id: D5
+        severity: medium
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [700, 725]
+        what: >-
+          In B3's secondary metric (evaluated_on_end_runs_only), line 710
+          unconditionally unions 'green' into surv_groups whenever no green run
+          is below 0.05, even though zero end runs are assigned hue 'green' at
+          10%, 5%, or 1% FBS.
+        effect_on_result: >-
+          Inflates initial_range at 5% FBS from 0.620 (hue-assigned runs only)
+          to 0.784, moving final/initial range ratio from 0.613 (> 0.5, fail)
+          to 0.485 (<= 0.5, pass). Does not change B3's primary outcome
+          (inconclusive) because individual trajectories cannot be separated.
+      - id: D6
+        severity: low
+        file: datasets/archetti-igf2-public-goods/digitise.py
+        lines: [250, 290]
+        what: >-
+          Fig. 3B y-axis calibration places row_of_0.4 at the c=0.4 circle on
+          the top border (row 22.6), which stretches the c=0.2 dashed line to
+          level 0.211 (+5.5% systematic upward stretch) relative to the 0-to-0.2
+          pixel spacing.
+        effect_on_result: >-
+          Slightly inflates the exploratory fig3_legend_check RMSE for
+          n=10, s=30 (0.0250 raw vs 0.0151 after rescaling to c=0.2); does not
+          affect the conclusion that the Fig. 3 legend (s=10, n=30, max gain
+          0.0851) disagrees with the drawn curve, nor any pre-registered
+          criterion.
+      - id: D7
+        severity: low
+        file: datasets/archetti-igf2-public-goods/digitise.py
+        lines: [644, 656]
+        what: >-
+          digitise.py overwrites SOURCES.json in place with the newly computed
+          SHA-256 of reference.json whenever executed.
+        effect_on_result: >-
+          Undermines the immutability of SOURCES.json as an independent
+          reference checksum manifest if digitise.py is accidentally re-run.
+      - id: D8
+        severity: low
+        file: models/2015-archetti-igf2-public-goods.py
+        lines: [61, 63]
+        what: >-
+          Script header and reference.json (line 97) attribute beta_selection=1
+          to the Fig. S2 caption, whereas model.md (line 75) says beta_sel is
+          not given in the paper and assumed where used (the paper's SI
+          overloads beta for both max benefit = 1 and selection intensity).
+        effect_on_result: >-
+          Documentation/provenance inconsistency only; gradient_finite is not
+          used in any pre-registered criterion.

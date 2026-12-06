@@ -1,0 +1,30 @@
+self-test start 2026-12-05T16:48:27Z
+[self-test] All 42 checks passed (voltage laws RC1-RC3 and bistable invariance on a generated 260-cell spheroid, the public-goods ratio and sharing-range laws, the proposed voltage-memory rule, 5 broken variants rejected).
+start 2026-12-05T16:48:31Z
+[geometry] 859 cells of radius 8.159 um in a ball of 90 um; 3341 contacts, mean degree 7.779, min degree 3, graph diameter 13 edges, residual overlap 10.36 % of a diameter
+[voltage] checks done (3 s)
+[well-mixed] done (29 s)
+[spatial] done (75 s)
+
+  PASS  V1_RC1_envelope: max exit 0.000e+00 mV (<= 1e-6)
+  PASS  V2_RC2_mean_decay: max residual 1.421e-14 mV over full, half-edge and uncoupled graphs (<= 1e-6)
+  PASS  V3_RC3_uncoupled_rest: max departure 0.000e+00 mV over 825 cells (<= 1e-9)
+  PASS  V4_two_cell: max error 1.421e-14 mV (<= 1e-6)
+  PASS  V5_bistable_same_side: smallest distance kept from the threshold 3.0000 mV over 4 cases (> 0)
+  PASS  V6_uniform_equilibria: max |dV/dt| 0.000e+00 mV/s (<= 1e-9)
+  FAIL  V7_broken_variants_flagged: asymmetric coupling: RC2 residual 0.0091 mV (> 0.01, flagged False); injected current: crossing flagged True
+  FAIL  G1_ratio_law_location: hyperpolarized (-65 mV): simulated 0.9773, law 0.8056, residual +0.1717; null (c0): simulated 0.7529, law 0.7272, residual +0.0257; depolarized (-20 mV): simulated 0.5910, law 0.5953, residual -0.0043 (|residual| <= 0.05)
+  PASS  G2_ratio_law_order: hyper - null = +0.2244, null - depol = +0.1619 (each >= 0.03)
+  PASS  G3_volunteer_well_mixed: n = 5: simulated 0.2940, law 0.2929; n = 30: simulated 0.0465, law 0.0467 (|residual| <= 0.03, larger group lower)
+  PASS  G4_whole_graph_identity: max |payoff difference + c0| = 1.735e-17 over 100 configurations (<= 1e-12); final producer shares [0.0, 0.0, 0.0] (each <= 0.02)
+  PASS  S1_uniform_voltage_shifts_share: hyper 1.0000 (SE 0.0000), null 1.0000 (SE 0.0000), depol 0.7199 (SE 0.0140); hyper - depol = +0.2801, 2 SE_diff = 0.0281 (>= 0.05, >= 2 SE_diff, null between)
+  FAIL  S2_radial_signature: Delta(null) = +0.0000; Delta(core_depol) - Delta(null) = +0.0538 (>= +0.05); Delta(rim_depol) - Delta(null) = -0.0053 (<= -0.05)
+  FAIL  S3_range_lowers_share_on_graph: d = 1: 0.1774 (SE 0.0023, mean group 8.8); d = 2: 0.0000 (SE 0.0000, mean group 34.5); d = 3: 0.0000 (SE 0.0000, mean group 86.1); gaps +0.1774 vs 2 SE_diff 0.0045, +0.0000 vs 2 SE_diff 0.0000
+  PASS  S4_h_range_dose_response: kappa = 0: d = 0, share 1.0000; kappa = 0.001: d = 0, share 1.0000; kappa = 0.01: d = 0, share 1.0000; kappa = 0.1: d = 1, share 0.1774; kappa = 1: d = 5, share 0.0000 (d non-decreasing: True; distinct d: 3, need >= 3; share at kappa = 0 >= 0.99; share falls whenever d rises: True)
+  PASS  S5_pattern_persistence: kappa = 0: max change 0.000e+00 mV (<= 1e-6); kappa = 1: fraction above threshold at 20 s = 0.000 (hyperpolarized; one side from 0.1 s; start mean -42.53 mV)
+  PASS  S6_switches_are_clean: anti_core_equals_pro_rim: True, null_cost_same_for_every_field: True, null_range_same_for_every_kappa: True, null_trajectory_identical: True
+
+[criteria] 13 of 17 pre-registered criteria passed (model against theorems and limits; no specimen: the biological status is inconclusive whatever this count)
+[written] /Users/jdietz/Documents/GitHub/dev/_cancer-refs/morpholib/datasets/spheroid-voltage-public-goods/metrics.csv, /Users/jdietz/Documents/GitHub/dev/_cancer-refs/morpholib/datasets/spheroid-voltage-public-goods/run_output.json, /Users/jdietz/Documents/GitHub/dev/_cancer-refs/morpholib/docs/media/spheroid-voltage-public-goods_comparison.png (77 s)
+exit 0
+end 2026-12-05T16:49:50Z

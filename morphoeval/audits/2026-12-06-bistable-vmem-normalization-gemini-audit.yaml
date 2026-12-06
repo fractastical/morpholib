@@ -1,0 +1,266 @@
+audit:
+  id: 2026-12-06-bistable-vmem-normalization-gemini-audit
+  rubric_version: 0.1.0
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor:
+    id: gemini-4-neon
+    label: "gemini-4-neon (blinded assessor)"
+    homepage: https://deepmind.google/models/gemini/
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: 069e19af
+    environment:
+      python: "3.15.2"
+    note: >-
+      Ran --self-test (21/21 passed in 54.4 s), re-ran --stage document (0 s), --stage reach (17 s),
+      --stage precedent (24 s), --report (3.4 s), and 13 single-case --run spot checks (4 ensemble
+      parameter/patch combinations across control/prevention/after protocols plus the V10 ring50 failure
+      case). Independently recomputed all 19 criteria (V1-V10, O1, X1, E1-E7, D1) from stored stage JSONs
+      and verified byte-for-byte agreement with study.json and metrics.csv. Did not re-run the full
+      verify, v4ball, ensemble, drive, or posthoc stages (~21 min total wall time in stored timestamps).
+references:
+  chernet2016:
+    title: "Use of genetically encoded, light-gated ion translocators to control tumorigenesis"
+    authors: "Chernet BT, Adams DS, Lobikin M, Levin M"
+    year: 2016
+    doi: "10.18632/oncotarget.8036"
+  chernet2013:
+    title: "Transmembrane voltage potential is an essential cellular parameter for the detection and control of tumor development in a Xenopus model"
+    authors: "Chernet BT, Levin M"
+    year: 2013
+    doi: "10.1242/dmm.010835"
+  chernet2014:
+    title: "Long-range gap junctional signaling controls oncogene-mediated tumorigenesis in Xenopus laevis embryos"
+    authors: "Chernet BT, Fields C, Levin M"
+    year: 2014
+    doi: "10.3389/fphys.2014.00519"
+  blackiston2011:
+    title: "Transmembrane potential of GlyCl-expressing instructor cells induces a neoplastic-like conversion of melanocytes via a serotonergic pathway"
+    authors: "Blackiston D, Adams DS, Lemire JM, Lobikin M, Levin M"
+    year: 2011
+    doi: "10.1242/dmm.005561"
+  law2015:
+    title: "Bioelectric memory: modeling resting potential bistability in amphibian embryos and mammalian cells"
+    authors: "Law R, Levin M"
+    year: 2015
+    doi: "10.1186/s12976-015-0019-9"
+simulations:
+  - id: bistable-vmem-normalization
+    name: "Bistable membrane-voltage normalization in coupled cell tissues"
+    organism: "Xenopus laevis (abstracted as close-packed FCC spheroid, 2D sheet, 1D ring, and all-to-all cell graphs)"
+    script: models/2016-chernet-bistable-vmem-normalization.py
+    output: docs/media/bistable-vmem-normalization_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs: [chernet2016, chernet2013, chernet2014, blackiston2011, law2015]
+    summary: >-
+      Integrates a dimensionless cubic Nagumo ODE on coupled cell graphs (1D ring, 2D square sheet,
+      3D face-centred cubic spheroid of N=935 cells, complete graph) with stiff BDF (analytic sparse
+      Jacobian) and explicit RK4 options, testing whether diffusive gap-junction coupling to polarized
+      neighbours plus transient hyperpolarizing drive reproduces optogenetic suppression and
+      normalization of KRAS-induced tumour-like structures in Xenopus laevis (Chernet et al. 2016,
+      2013, 2014). Independently re-ran --self-test (21/21 pass), --stage document/reach/precedent,
+      --report, and 13 --run spot checks; all matched stored outputs numerically to full precision,
+      and independent recomputation of all 19 pre-registered criteria matched study.json and metrics.csv.
+    scores:
+      model-fidelity:
+        value: 74
+        rationale: >-
+          The dimensionless cubic Nagumo lattice ODE, analytic sparse Jacobian, BDF/RK4 integration,
+          and verification checks (V1, V2, V4, V5, V6, V8, V9, O1, X1) are cleanly implemented and
+          verified. However, three substantive fidelity defects reduce the score: (1) Calibration B
+          stimulus j_B(a) = f(-19.4/11, a) extrapolates the cubic polynomial to u* = -1.7636, where
+          cubic |u|^3 growth inflates j_B to 10.06-12.01 (~240x j_sn at a = 23/45, up to 623x j_sn at
+          a = 0.70), an artifact of the polynomial tail rather than Ohmic membrane conductance that
+          forces 100% cell-autonomous obliteration of every stimulated cell; (2) the stated pinning
+          claim S2 / criterion V10 is mathematically erroneous as stated and fails (8/9: ring50, a=0.3,
+          d=0.0606375 spreads instead of persisting) because z*d <= (1-a)^2/4 bounds only whether the
+          depolarized cell is normalized, not whether it recruits polarized neighbours when a < 1/2;
+          and (3) the uniform single-variable cubic with static linear gap-junction coupling omits
+          voltage-gated junctions, channel/proton-pump physiology, SLC5A8/butyrate transduction, and
+          the non-zero spontaneous control normalization present in Chernet et al. 2016 Figure 4B.
+          Minor latent bugs also exist in evolve() early-exit tolerances, eval_E() E3 unresolved
+          filtering, and run_single() --onc-amp handling.
+        evidence:
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [296, 338], note: "Dimensionless cubic Nagumo f(u), j_sn, Calibration B j_B = f(-shift_b/dv_b, a) (~240x j_sn at a=23/45), RHS, and analytic sparse Jacobian"}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [681, 687], note: "V10 pinning check tests outcome == 'persists' at d = 0.99*(1-a)^2/(4*z); fails on ring50, a=0.3 (spreads at tau=502.05)"}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [389, 392], note: "Early-exit tolerance sign error: u.max() < a + 1e-9 returns 'below' even when strictly above threshold a (mitigated by confirmation in finish)"}
+      specimen-match:
+        value: 50
+        not_applicable: true
+        rationale: >-
+          No biological specimens, per-embryo measurements, microscopy images, or voltage maps exist
+          in the repository or the vendored source texts (prereg.json line 56 and extraction files
+          record candidate_data: 'none found'). The source papers report only aggregate embryo
+          incidence percentages and chi-squared/p values without raw counts or individual specimen data.
+        evidence:
+          - {file: datasets/bistable-vmem-normalization/reference.json, lines: [4, 13], note: "Records specimens: 'none found', lists all datasets/sources checked, and states specimen-match is not applicable"}
+          - {file: datasets/bistable-vmem-normalization/sources/voltage-2016-optogenetic-tumor.txt, lines: [34, 38], note: "Primary experimental text reports only aggregate embryo incidence percentages and chi-squared/p statistics with no specimen counts, voltage maps, or images"}
+      parameter-expressivity:
+        value: 78
+        rationale: >-
+          The CLI exposes nearly every model, geometric, intervention, and numerical parameter with
+          explicit status tags (assumed, measured, derived, numerical) in PARAMS and --params output,
+          including pulsed stimuli and lasting oncogenic drive. However, the chosen 8x8 study grid
+          leaves 45 of 64 points with I_ctrl = 0 (non-evaluable), leaves 7 of 8 d_grid points at 0.0
+          in V7, and forces E7 to substitute d_base * 4^-5 (n=1 surviving patch) for d_base. Coupling
+          is limited to a single uniform scalar d (cannot vary tumour-host vs tumour-tumour or
+          voltage-gated conductance), --stim-amp is silently ignored when --stim-unit jB, and
+          --onc-amp is omitted from the control() establishment call in run_single().
+        evidence:
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [96, 143], note: "PARAMS table with explicit assumed/measured/derived/numerical provenance tags"}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [1943, 2045], note: "Comprehensive CLI flags, plus silent ignore of --stim-amp under --stim-unit jB (line 2035) and missing j_onc in control() (line 2038)"}
+          - {file: datasets/bistable-vmem-normalization/study.json, lines: [1, 1], note: "Only 19 of 64 (a, d) grid points are evaluable; V7 min_drive_by_d is [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]; E7 substitutes d_high = 0.018717 with n_high = 1"}
+      morphometric-validation:
+        value: 50
+        not_applicable: true
+        rationale: >-
+          No biological specimen morphometrics (shapes, volumes, boundaries, or cell geometries from
+          embryos or tumours) are compared. Empirical reference quantities are embryo-level incidence
+          percentages and a scalar signalling distance (1.3-4 mm / ~98-301 cell diameters); the
+          geometric radius and scaling checks (V4, V5, V10, X1) compare against analytic continuum
+          theory or another simulation rather than biological morphometry.
+        evidence:
+          - {file: datasets/bistable-vmem-normalization/reference.json, lines: [24, 38], note: "All empirical reference values (ref-arch-incidence, ref-chr2-incidence, ref-normalization, ref-h7, ref-cx26, ref-range) are aggregate embryo incidence percentages or a scalar signalling range (1.3-4.0 mm), not biological morphometrics"}
+          - {file: datasets/bistable-vmem-normalization/reference.json, lines: [47, 56], note: "Geometric radius/scaling criteria (V4, V5, V10) compare against analytic continuum theory (T2, S3, S2) rather than biological specimen morphometry"}
+      source-traceability:
+        value: 82
+        rationale: >-
+          SOURCES.json and reference.json pin exact DOIs, PMCIDs, licences, vendored text paths,
+          SHA-256 hashes (verified in --self-test), and line numbers for all five published papers,
+          and clearly separate measured, simulated, and assumed quantities. Independent checks against
+          vendored texts and freshly fetched Europe PMC XML for PMC4991402 (Chernet 2016) and
+          PMC4608135 (Law & Levin 2015 Tables 4 & 5: -67/48 mV and -117/39 mV) confirmed all cited
+          numeric values. Deductions: Calibration A and precedent X1 rely on a private third-party
+          repository (MesmerPrism anatomical-compiler) that cannot be independently audited;
+          deviations.json (dev-09) falsely claims the Chernet 2016 wavelength discrepancy (lines 33 vs
+          66) was recorded in reference.json (it is absent); and because vendored texts stripped
+          figure captions, reference.json misses PMC4991402 Figure 4B's explicit statement of a
+          non-zero unstimulated control normalization bar ('red bar') and Figure 3B's comparison
+          against unstimulated rather than lacking-Arch controls.
+        evidence:
+          - {file: datasets/bistable-vmem-normalization/SOURCES.json, lines: [1, 61], note: "DOIs, PMCIDs, licences, SHA-256 hashes, and private-library provenance"}
+          - {file: datasets/bistable-vmem-normalization/reference.json, lines: [1, 67], note: "Pinned reference numbers and line citations; does NOT contain the Chernet 2016 wavelength discrepancy claimed by dev-09"}
+          - {file: datasets/bistable-vmem-normalization/deviations.json, lines: [49, 53], note: "dev-09 claims the line 33 vs 66 wavelength inconsistency was noted in reference.json, which is inaccurate"}
+      code-traceability:
+        value: 72
+        rationale: >-
+          The script is well-structured, self-contained, and cleanly commented with explicit mappings
+          to model.md equations, Lean rules R0-R3, and pre-registered criteria. However, there are two
+          notable traceability breakdowns: (1) every stored stage JSON in stages/*.json records
+          script_sha256 = 10c602f6a90f73a23f62779630a6916c180e3e32f3283100f378ed3fa2467338, which
+          does NOT match commit 069e19af's script (ce3c2e7d7d9a832ccecb19f4a141d118fe64956db3175e552a86a90237f2eb68),
+          meaning the script was edited after the stored simulation stages ran without regenerating
+          them; and (2) deviations.json misdescribes the actual code in three places: dev-04 claims
+          the ensemble shortcut check uses the weakest stimulus in both protocols whereas line 777
+          runs j_B (the strongest stimulus) in prevention only; dev-08 claims front speed fits the
+          half-height crossing whereas lines 567-571 fit integral sum(u)-block, and claims V10 uses
+          tol_stat=1e-10 whereas line 685 uses default 1e-7; dev-09 misstates reference.json contents.
+        evidence:
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [771, 779], note: "Ensemble shortcut verification runs amps[cfg.amps[-1]] (j_B, strongest stimulus) in prevention only, contradicting dev-04 ('weakest stimulus in both protocols')"}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [566, 571], note: "front_speed() fits integral displacement sol.sol(ts).sum(axis=0) - block rather than half-height crossing stated in dev-08"}
+          - {file: datasets/bistable-vmem-normalization/stages/ensemble.json, lines: [1, 1], note: "Stored stage file records script_sha256 10c602f6... instead of current script SHA-256 ce3c2e7d..."}
+      repro-package:
+        value: 80
+        rationale: >-
+          Strong reproducibility mechanics: fixed seed (20261205), deterministic BDF/RK4 integration,
+          21-check --self-test with a broken-variant check and SHA-256 verification of vendored texts,
+          per-stage JSON checkpoints, metrics.csv, study.json, and a clean figure rebuilt via --report.
+          All re-run checks (document, reach, precedent, --report, and 13 --run spot checks) matched
+          stored outputs numerically with zero drift. Deductions: stored stage outputs have a stale
+          script_sha256 (10c602f6... vs ce3c2e7d...), no pinned Python dependency manifest is included
+          in the dataset directory, and expected full-study runtime (~21 min across stored timestamps)
+          is undocumented in the dataset folder.
+        evidence:
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [1794, 1924], note: "21-check --self-test including SHA-256 checks, Lean-pinned rule checks, broken-variant rejection, and determinism check"}
+          - {file: models/2016-chernet-bistable-vmem-normalization.py, lines: [1545, 1690], note: "--report deterministically regenerates study.json, metrics.csv, and comparison figure from stage JSONs"}
+          - {file: datasets/bistable-vmem-normalization/stages/verify.json, lines: [1, 1], note: "Stale script_sha256 (10c602f6...) compared to committed script (ce3c2e7d...)"}
+    defects:
+      - id: D1
+        severity: high
+        file: models/2016-chernet-bistable-vmem-normalization.py
+        lines: [311, 314]
+        what: >-
+          Calibration B stimulus j_B(a) = f(-19.4/11, a) evaluates the cubic u(1-u)(u-a) far outside
+          [0, 1] at u* = -1.7636, where cubic |u|^3 growth yields j_B = 10.06 to 12.01 (~240x j_sn at
+          a = 23/45, up to 623x j_sn at a = 0.70), an order of magnitude above even linear Ohmic
+          extrapolation (~19x j_sn at a = 23/45).
+        effect_on_result: >-
+          Forces 100% cell-autonomous obliteration of every stimulated cell regardless of coupling,
+          driving E2 median r = 1.0, E4 median share = 1.0, and rendering E7 (1.000 vs 1.000)
+          practically unfalsifiable.
+      - id: D2
+        severity: high
+        file: models/2016-chernet-bistable-vmem-normalization.py
+        lines: [681, 687]
+        what: >-
+          Criterion V10 (implementing model.md statement S2) asserts that a single depolarized cell
+          persists as a mixed stationary state at d = 0.99*(1-a)^2/(4*z), but the bound z*d <= (1-a)^2/4
+          only prevents the depolarized cell from being pulled below threshold; when a < 1/2 it does
+          not prevent recruitment of polarized neighbours.
+        effect_on_result: >-
+          V10 fails on 1 of 9 cases (ring50, a = 0.3, z = 2, d = 0.0606375 spreads to all 50 cells
+          at tau = 502.05 instead of persisting).
+      - id: D3
+        severity: medium
+        file: models/2016-chernet-bistable-vmem-normalization.py
+        lines: [771, 779]
+        what: >-
+          Ensemble monotonicity-shortcut verification calls run_stim with amps[cfg.amps[-1]] (j_B,
+          the strongest stimulus, ~240x j_sn) in prevention only, contradicting deviations.json dev-04
+          which claims it tests the weakest stimulus (0.5jsn) in both protocols.
+        effect_on_result: >-
+          The shortcut check on the ensemble grid is weaker than documented (testing j_B rather than
+          0.5jsn), though monotonicity of cooperative Nagumo ODEs still guarantees the shortcut holds
+          and --self-test checks a sample separately.
+      - id: D4
+        severity: medium
+        file: datasets/bistable-vmem-normalization/stages/ensemble.json
+        lines: [1, 1]
+        what: >-
+          All stored stage outputs (verify, v4ball, ensemble, drive, posthoc, and originally
+          document, reach, precedent) record script_sha256 10c602f6a90f73a23f62779630a6916c180e3e32f3283100f378ed3fa2467338,
+          which does not match commit 069e19af's script SHA-256 (ce3c2e7d7d9a832ccecb19f4a141d118fe64956db3175e552a86a90237f2eb68).
+        effect_on_result: >-
+          Breaks hash-based provenance between the committed script and stored results; our re-runs
+          of document, reach, precedent, --report, and 13 --run spot checks reproduced all stored
+          numbers identically, indicating the post-run edit did not alter those dynamics.
+      - id: D5
+        severity: medium
+        file: models/2016-chernet-bistable-vmem-normalization.py
+        lines: [1379, 1393]
+        what: >-
+          Severe grid sparsity: 45 of 64 (a, d) grid points have I_ctrl = 0; at a = 23/45, 6 of 8
+          d values have zero surviving control patches, forcing E7 to compare d_base * 4^-6 (n=10)
+          against d_base * 4^-5 (n=1, 1024x below d_base, ratio 4x) and leaving 7 of 8 d values
+          identically 0.0 in V7.
+        effect_on_result: >-
+          Weakens statistical and dynamical resolution of E1-E5, makes V7 monotonicity nearly
+          degenerate ([1.0, 0, 0, 0, 0, 0, 0, 0]), and reduces E7's high-coupling arm to n=1.
+      - id: D6
+        severity: low
+        file: datasets/bistable-vmem-normalization/deviations.json
+        lines: [44, 52]
+        what: >-
+          Documentation inaccuracies in deviations.json: dev-08 misstates front_speed() as fitting
+          the half-height crossing (lines 566-571 actually fit integral sum(u)-block) and claims V10
+          uses tol_stat=1e-10 (line 685 uses default 1e-7); dev-09 claims the 2016 wavelength
+          discrepancy (lines 33 vs 66) was noted in reference.json, where it does not appear.
+        effect_on_result: >-
+          No numerical effect on outputs, but misleads an auditor reading deviations.json as a record
+          of the implementation.
+      - id: D7
+        severity: low
+        file: models/2016-chernet-bistable-vmem-normalization.py
+        lines: [389, 392]
+        what: >-
+          Minor latent code bugs: (a) evolve() early-exit tests u.max() < a + 1e-9 / u.min() > a - 1e-9
+          with inverted tolerance sign (mitigated by confirmation in finish()); (b) eval_E() lines
+          1330-1336 omit mode=='exclude' unresolved filtering in E3 nonmono (dormant since 0 runs are
+          unresolved); (c) run_single() line 2035 ignores --stim-amp under --stim-unit jB and line
+          2038 omits j_onc in control() establishment for --protocol after.
+        effect_on_result: >-
+          No effect on the stored study results (0 unresolved runs; all patches start in {0, 1}),
+          but affects edge-case CLI usage and unresolved-run sensitivity logic.

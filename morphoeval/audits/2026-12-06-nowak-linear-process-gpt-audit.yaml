@@ -1,0 +1,114 @@
+audit:
+  id: 2026-12-06-nowak-linear-process-gpt-audit
+  rubric_version: 0.1.0
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor: {id: "GPT-6.2 Sol", label: "GPT-6.2 Sol (blinded assessor)", homepage: "https://openai.com/"}
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: 069e19af
+    environment: {python: "3.15.2", numpy: "2.5.5", scipy: "1.18.1", matplotlib: "3.11.2", lean: "4.35.0"}
+    note: >-
+      Supplied checkpoint, not git-verified. Ran --self-test, selected registered-size fixation
+      simulations, and B/E in read-only mode; independently recomputed table arithmetic, re-scored
+      stored counts, and checked finite-step Moran A6/A9 by transition-matrix powers. Did not
+      replay the full A6/A9 Monte Carlo ensembles or regenerate the figure.
+references:
+  nowak2003: {title: "The linear process of somatic evolution", authors: "Martin A. Nowak, Franziska Michor, Yoh Iwasa", year: 2003, doi: "10.1073/pnas.2535419100"}
+  baker2014: {title: "Quantification of crypt and stem cell evolution in the normal and neoplastic human colon", authors: "Ann-Marie Baker et al.", year: 2014, doi: "10.1016/j.celrep.2014.07.019"}
+  nicholson2018: {title: "Fixation and spread of somatic mutations in adult human colonic epithelium", authors: "Nicholson et al.", year: 2018, doi: "10.1016/j.stem.2018.04.020"}
+  ritsma2014: {title: "Intestinal crypt homeostasis revealed at single-stem-cell level by in vivo live imaging", authors: "Laila Ritsma et al.", year: 2014, doi: "10.1038/nature12972"}
+  snippert2014: {title: "Biased competition between Lgr5 intestinal stem cells driven by oncogenic mutation induces clonal expansion", authors: "Hugo J. Snippert et al.", year: 2014, doi: "10.1002/embr.201337799"}
+simulations:
+  - id: nowak-linear-process
+    name: "Nowak–Michor–Iwasa linear process of somatic evolution"
+    organism: "Abstract cell compartments; empirical context: Homo sapiens and Mus musculus"
+    script: models/2003-nowak-linear-process.py
+    output: docs/media/nowak-linear-process_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs: [nowak2003, baker2014, nicholson2018, ritsma2014, snippert2014]
+    summary: >-
+      Seeded Moran, linear, premature-death and stem-pool models, formula and table
+      checks, and comparisons with literature summaries. The self-test passed all 26 checks.
+      The independent table check confirms the B3 failure at the registered threshold; neither
+      that failure nor the limited tissue proxies overturns the two finite recurrences.
+    scores:
+      model-fidelity:
+        value: 83
+        rationale: >-
+          The core updates and equation images match, and the original table cells were read
+          from the supplied source and independently recomputed. The code checks only the equal-death
+          high-death case, has no tunnelling simulation, and does not model an independently specified
+          rate for the stem clock in its fixed-event-count mutation simulations. Table 3 does not
+          fully reproduce to the registered relative tolerance.
+        evidence:
+          - {file: models/2003-nowak-linear-process.py, lines: [235, 288], note: "Equations 1–4 with closed-form expressions"}
+          - {file: models/2003-nowak-linear-process.py, lines: [312, 332], note: "Exact line update and explicit parent/death ordering convention"}
+          - {file: models/2003-nowak-linear-process.py, lines: [752, 769], note: "Fixed N steps per generation; no separate stem-cell division clock"}
+          - {file: datasets/nowak-linear-process/run_output.json, lines: [82, 92], note: "Coverage of high-death and two-hit cases"}
+      specimen-match:
+        not_applicable: true
+        value: 50
+        rationale: "No anatomical rendering or specimen to compare; the output is a collection of statistical plots (reference.json lines 289–295 documents summary-only data)."
+        evidence:
+          - {file: datasets/nowak-linear-process/reference.json, lines: [289, 290], note: "The dataset records no specimens; comparisons use published summary numbers only."}
+      parameter-expressivity:
+        value: 72
+        rationale: >-
+          Interpret the rubric for this statistical model as control of dynamical output, not shape.
+          Fitness and size are swept, and the invariance to fitness in a line is intended; origin and
+          mutant death have dedicated experiments. Mutation and time parameters are mostly single scenarios,
+          and equal effective mutation rates crash the two-hit formula code despite finite limits.
+        evidence:
+          - {file: models/2003-nowak-linear-process.py, lines: [1323, 1378], note: "Figure shows fitness and size response explicitly"}
+          - {file: models/2003-nowak-linear-process.py, lines: [1601, 1647], note: "Registered parameter grids and range of exposed settings"}
+          - {file: models/2003-nowak-linear-process.py, lines: [273, 288], note: "No removable-singularity handling at equal sequential rates"}
+      morphometric-validation:
+        not_applicable: true
+        value: 50
+        rationale: "Fixation counts and times are not morphometrics; the code produces neither specimen geometry nor shape measurements. Empirical adequacy of the actual outputs is judged separately in faithfulness.json."
+        evidence:
+          - {file: models/2003-nowak-linear-process.py, lines: [1323, 1358], note: "The model output plots fixation probabilities and times, not specimen geometry or shape measurements."}
+      source-traceability:
+        value: 89
+        rationale: >-
+          Source IDs, paper locations, retrieval times and file hashes are unusually explicit.
+          The supplied source cache and vendored texts permitted checking the target numbers;
+          some depend on a non-vendored cache, and no specimen-level data are bundled.
+          Traceability does not make the E4 denominator conversion valid.
+        evidence:
+          - {file: datasets/nowak-linear-process/SOURCES.json, lines: [15, 69], note: "Identified sources, fetch routes and checksums"}
+          - {file: datasets/nowak-linear-process/reference.json, lines: [220, 241], note: "Traceable E4 estimates with different denominators"}
+          - {file: datasets/nowak-linear-process/reference.json, lines: [289, 295], note: "Raw empirical inputs not bundled or fetched"}
+      code-traceability:
+        value: 88
+        rationale: >-
+          Functions pin steps and formulas to the source sections and distinguish the added stem pool.
+          The status fallback and the use of sample-level data as tissue coverage can be traced in
+          code, but neither conversion follows from the paper or registered test.
+        evidence:
+          - {file: models/2003-nowak-linear-process.py, lines: [235, 294], note: "Paper equation IDs and added variant labels"}
+          - {file: models/2003-nowak-linear-process.py, lines: [1129, 1167], note: "Empirical threshold calculation and use of heterogeneous shares"}
+          - {file: models/2003-nowak-linear-process.py, lines: [1269, 1297], note: "Unregistered overall fallback is explicit in the code"}
+      repro-package:
+        value: 85
+        rationale: >-
+          Deterministic substreams, a clean self-test and preserved result fixtures support
+          local replay; repository-wide lock exists, but it does not identify the model run's
+          exact Python/library environment, and cached inputs are optional even for empirical verdicts.
+          Running A5 by itself can silently omit one of its required checks.
+        evidence:
+          - {file: models/2003-nowak-linear-process.py, lines: [620, 623], note: "Stable seeded substreams"}
+          - {file: requirements.lock.txt, lines: [1, 4], note: "Generic MorphoEval Python environment pin, not this run's environment"}
+          - {file: models/2003-nowak-linear-process.py, lines: [725, 743], note: "Standalone A5 can report pass without the required A1 comparison"}
+          - {file: models/2003-nowak-linear-process.py, lines: [1030, 1055], note: "Source-availability checks are logged but do not gate E1"}
+    defects:
+      - {id: D1, severity: high, file: models/2003-nowak-linear-process.py, lines: [1269, 1297], what: "Both the table-only I3 mixed branch and the overall mixed fallback lack a registered mapping for this pattern.", effect_on_result: "The headline mixed is a post hoc choice, not the registered overall outcome."}
+      - {id: D2, severity: high, file: models/2003-nowak-linear-process.py, lines: [1144, 1167], what: "The code treats 70/86 staining-guided NOTCH1 microdissection samples as a share of tissue fixed, and compares TP53 tissue coverage to the probability of a defined compartment being fixed without a denominator map.", effect_on_result: "E4 is not an interpretable falsification in squamous tissue, even though its supplied numbers exceed the numerical threshold."}
+      - {id: D3, severity: medium, file: datasets/nowak-linear-process/reference.json, lines: [130, 148], what: "The effective fitted mouse stem count and cited marker-positive cell counts are not endpoints of a single central-estimate range; the figure plots their midpoint as one estimate.", effect_on_result: "Overstates what mouse E1 quantified and distorts its plotted estimate; E1 still fails with independently identified human estimates alone."}
+      - {id: D4, severity: medium, file: models/2003-nowak-linear-process.py, lines: [725, 743], what: "A5 can pass in isolation without checking the mandated comparison against the A1 simulation.", effect_on_result: "Subset replays can emit a false complete pass; the stored full run had A1 and did make both comparisons."}
+      - {id: D5, severity: medium, file: models/2003-nowak-linear-process.py, lines: [273, 288], what: "Eq. 3 first branch and Eq. 4 divide by zero at equal effective waiting rates, where the model has an Erlang limit.", effect_on_result: "Two admissible CLI parameter choices fail; default registered cells are unaffected."}
+      - {id: D6, severity: medium, file: models/2003-nowak-linear-process.py, lines: [1030, 1055], what: "Absent sources are logged but still contribute through the stored reference JSON and are not marked blocked at the criterion level.", effect_on_result: "A future run can claim source-dependent outcomes without the planned sources; all used sources for E1–E3 were supplied in this audit."}
+      - {id: D7, severity: medium, file: models/2003-nowak-linear-process.py, lines: [1109, 1141], what: "A source-inferred median time to monoclonal conversion is labelled measured and compared with a calculated mean flush time at an assumed clock.", effect_on_result: "Large mismatch is real for the registered proxy but is not a calibrated kinetic test with a matched estimand."}

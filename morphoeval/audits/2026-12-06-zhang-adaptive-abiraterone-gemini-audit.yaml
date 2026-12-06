@@ -1,0 +1,302 @@
+audit:
+  id: 2026-12-06-zhang-adaptive-abiraterone-gemini-audit
+  rubric_version: 0.1.0
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor:
+    id: gemini-4-neon
+    label: "gemini-4-neon (blinded assessor)"
+    homepage: "https://deepmind.google/technologies/gemini/"
+  checkpoint:
+    repository: "https://github.com/fractastical/morpholib"
+    commit: "069e19af"
+    environment:
+      python: "3.15.2"
+      numpy: "2.5.5"
+      scipy: "1.18.1"
+      matplotlib: "3.11.2"
+      pandas: "3.1.2"
+    note: >-
+      Ran --self-test (45/45 assertions passed, seed 20171128, digest 2a38672e83167216);
+      ran full script with --lean-dry-run datasets/zhang-adaptive-abiraterone/lean-dry-run/propose-dry-run.json
+      into an isolated output directory (0 numerical diffs vs stored run.json; byte-identical metrics.csv);
+      ran parameter sweeps on stop_frac, alpha_RS, and k_on; independently solved the 22 three-population
+      equilibria analytically and fetched 7 public author MATLAB scripts to verify equations and C1/C2
+      discrepancies; compiled AdaptiveSuppression.lean plus #print axioms and a broken variant in Lean 4.
+references:
+  zhang2017:
+    title: "Integrating evolutionary dynamics into treatment of metastatic castrate-resistant prostate cancer"
+    authors: "Zhang J, Cunningham JJ, Brown JS, Gatenby RA"
+    year: 2017
+    doi: "10.1038/s41467-017-01968-5"
+  zhang2022:
+    title: "Evolution-based mathematical models significantly prolong response to Abiraterone in metastatic castrate-resistant prostate cancer and identify strategies to further improve outcomes"
+    authors: "Zhang J, Cunningham J, Brown J, Gatenby R"
+    year: 2022
+    doi: "10.7554/eLife.76284"
+  viossat2021:
+    title: "A theoretical analysis of tumour containment"
+    authors: "Viossat Y, Noble R"
+    year: 2021
+    doi: "10.1038/s41559-021-01428-w"
+  strobl2021:
+    title: "Turnover modulates the need for a cost of resistance in adaptive therapy"
+    authors: "Strobl MAR, West J, Viossat Y, Damaghi M, Robertson-Tessi M, Brown JS, Gatenby RA, Maini PK, Anderson ARA"
+    year: 2021
+    doi: "10.1158/0008-5472.CAN-20-0806"
+simulations:
+  - id: zhang-adaptive-abiraterone
+    name: "Adaptive abiraterone Lotka-Volterra competition (2017 3-pop & 2022 2-pop mCRPC models)"
+    organism: "Homo sapiens (metastatic castrate-resistant prostate cancer cell subpopulations)"
+    script: models/2017-zhang-adaptive-abiraterone.py
+    output: docs/media/zhang-adaptive-abiraterone_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs:
+      - zhang2017
+      - zhang2022
+      - viossat2021
+      - strobl2021
+    summary: >-
+      Re-implements both the three-population Lotka-Volterra competition model of Zhang et al. (2017)
+      (Eqs. 1-2, Table 3 matrices, 22-ordering enumeration, explicit Euler map) and the two-population
+      Lotka-Volterra model of Zhang et al. (2022) (Eqs. 2-3, RK4 step h=1/6 per day, 32 fitted clinical
+      patients under continuous, recorded, and ideal adaptive schedules), plus numerical checks of the
+      Lean theorem adaptive-therapy-competitive-suppression on 1,000 random admissible parameter sets
+      and a broken variant (b < 0). Re-ran --self-test (45/45 passed) and the full pipeline with the
+      vendored --lean-dry-run file (0 numerical diffs vs stored run.json; byte-identical metrics.csv),
+      plus targeted parameter sweeps and independent verification against 7 fetched author MATLAB scripts.
+    scores:
+      model-fidelity:
+        value: 82
+        rationale: >-
+          Faithfully re-implements both source models (Zhang 2017 Eqs. 1-2 and Zhang 2022 Eqs. 2-3),
+          explicitly separating as-coded vs as-published parameter variants and documenting every
+          paper-vs-code discrepancy (scale 0.01 vs 0.1, init_frac 0.40 vs 0.25, nadir_ratio 0.40 vs 0.50,
+          k_on 500 vs 1000, rk_h 1/6 vs 1). Integrating deposited optimizedModelFits.mat forward to t_ABI
+          reproduces Appendix 2-table 4 within <0.05% across all 31 patients. Independent comparison
+          against 7 fetched author MATLAB files confirms line-for-line agreement with Abiraterone_Main.m,
+          ESSAnalysis.m, solveSRODE*.m, and createU.m. Deductions reflect: (1) neither variant reproduces
+          Zhang 2017 Table 1 (Patient 2 t5 is 381 vs 323, +18.0%; metronomic doses ~26.0% vs 24.1%) or
+          the 12/4/6 ordering split under the 0.1% cutoff (neutral-stability boundary matrix #10 decays
+          only as ~1/t in ESSAnalysis.m); (2) simulate2('rule') copies solveSRODE_Adaptive.m's quirk
+          leaving u[t_first]=0 when t_first>0, creating a spurious 1-day holiday for P1010; (3) km_median
+          uses a non-standard left-endpoint rule when S(t)=0.5 exactly (giving 13.8 instead of 14.3 on
+          the control cohort); and (4) analyse_trial truncates simulated_window_days at t_max - 1.
+        evidence:
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [81, 124]
+            note: "Explicit as-coded vs as-published parameter definitions for both 2017 and 2022 models."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [181, 351]
+            note: "Complete implementations of 3-pop and 2-pop ODE/map dynamics; lines 336-349 replicate the u[t_first]=0 quirk for policy='rule' when t_first>0."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [376, 392]
+            note: "km_median returns left endpoint when s <= 0.5 + 1e-12 instead of standard midpoint when S(t)=0.5 exactly."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [703, 711]
+            note: "Off-by-one truncation end_sim = min(t0 + p['ttp_rule'][0], t_max - 1) vs record_days = t_max - t0."
+      specimen-match:
+        value: 50
+        not_applicable: true
+        rationale: >-
+          Structurally not applicable: this is a non-spatial population-dynamics ODE/discrete-map and
+          clinical serum-PSA time-series model (two/three scalar cell counts and survival times). There
+          is no anatomical specimen, spatial tissue morphology, or organism form rendered in the model
+          or in docs/media/zhang-adaptive-abiraterone_comparison.png (which contains time-series plots,
+          Kaplan-Meier curves, distributions, and a scatter plot). Scored at the rubric's neutral
+          baseline (50, excluded from the applicable-only mean) per morphoeval/rubric.yaml N/A handling.
+        evidence:
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [198, 209]
+            note: "rhs3 (and rhs2 at lines 290-295) evolve only non-spatial scalar cell counts and serum PSA with no anatomical geometry or morphology."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [849, 939]
+            note: "make_figure renders six statistical/dynamical charts (cell-count time series, Table 1 log-log plot, patient PSA trace, Kaplan-Meier survival curves, off-drug bar chart, TTP scatter plot) with no morphological specimen rendering."
+      parameter-expressivity:
+        value: 84
+        rationale: >-
+          Every model parameter across both the three-population and two-population models is exposed
+          as a documented CLI flag with defaults clearly labeled, and any non-default override is logged
+          in run.json under non_default_parameters. Direct sweeps verified monotonic, physically
+          interpretable control over dynamical observables: increasing stop_frac (0.2 -> 0.5 -> 0.8) and
+          alpha_RS (1 -> 2 -> 4 -> 6 -> 8) monotonically extends TTP, while increasing k_on (100 -> 500
+          -> 1000 -> 2000) monotonically decreases adaptive cycle counts (17 -> 14 -> 4 -> 0 on P1001).
+          Deductions: the default pipeline only exercises two discrete variants plus alpha_RS in {2, 6}
+          rather than continuous parameter sweeps, and CLI overrides for alpha_RS/beta apply uniformly
+          to all 32 patients rather than preserving per-patient heterogeneity.
+        evidence:
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [1303, 1349]
+            note: "Comprehensive argparse CLI exposing all 3-pop, 2-pop, and Lean-test parameters."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [767, 787]
+            note: "analyse_c10 systematically sweeps alpha_RS between 6.0 and 2.0 across all 17 adaptive patients."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [1101, 1103]
+            note: "Records all overridden parameters in run.json under non_default_parameters."
+      morphometric-validation:
+        value: 64
+        rationale: >-
+          Evaluated as quantitative dynamical/clinical validation (no spatial morphometrics exist for
+          an ODE/clinical-PSA model). The script computes 12 pre-registered quantitative comparisons
+          (C1-C12) in metrics.csv and run.json against Table 1, the 22-matrix split, Appendix 2 Tables
+          3-4, KMPlotTrial.m, and TrialPatientData.mat, honestly reporting failures (C1, C2, C7, C8)
+          and prominently labeling in-sample fitting and non-randomized trial comparison on the figure.
+          Substantial deductions apply for: (1) recount_clinical (C12) takes best = min(...) across
+          three distinct estimators (including invalid plain medians on right-censored adaptive data),
+          masking km_median's 13.8 vs 14.3 error on the control arm; (2) C5, C6, and C11 are heavily
+          in-sample/circular because xS(0), xR(0), alpha_RS, and beta were fitted by Zhang et al. to
+          these same patients' PSA series, and C5/C6 drive adaptive patients with their recorded schedule
+          (not the ideal rule, under which only 3/17 progress) while comparing n=15 SOC (omitting the
+          16th control patient at 32.0 months) against n=17 adaptive; (3) C8 pools all 212 simulated
+          cycle lengths across patients (overweighting high-cycle patients such as P1011) and hardcodes
+          n_eval=17 even though P1010 has 0 cycles.
+        evidence:
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [790, 805]
+            note: "recount_clinical selects min distance across table4_plain_median, kmplot_plain_median, and km_median to assign 'confirmed'."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [692, 729]
+            note: "C5/C6 use soc_continuous (n=15) vs adaptive_recorded (n=17); line 722 pools all simulated cycle lengths across patients."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [1046, 1088]
+            note: "Evaluation of C5-C12; line 1073 hardcodes n_eval = len(ADAPTIVE) regardless of zero-cycle patients."
+          - file: datasets/zhang-adaptive-abiraterone/metrics.csv
+            lines: [1, 47]
+            note: "Full quantitative comparison table with references, simulated values, residuals, and pass/fail outcomes."
+      source-traceability:
+        value: 91
+        rationale: >-
+          Strong provenance and licensing hygiene. SOURCES.json logs resolvable URLs, retrieval UTC
+          timestamps, byte sizes, SHA-256 digests, and licenses (CC BY 4.0, CC0 1.0, MIT, no-license
+          read-not-copied) for every stored and read-not-stored source, including pinned GitHub commit
+          hashes and Software Heritage revision IDs. Runtime SHA-256 verification in EXPECTED_SHA256
+          refuses modified inputs, and all 7 fetched author MATLAB scripts matched code-checksums.json
+          and SOURCES.json SHA-256 digests exactly. Minor deductions: SOURCES.json references a search
+          log located in the external Delphi repo rather than vendored here; TrialPatientData.xlsx is
+          stored without cross-check parsing against TrialPatientData.mat; and the 2017 Supplementary
+          Information PDF (Supplementary Tables 1-3) was not fetched.
+        evidence:
+          - file: datasets/zhang-adaptive-abiraterone/SOURCES.json
+            lines: [1, 273]
+            note: "Complete URL, timestamp, byte count, SHA-256, and license manifest for stored and read-not-stored inputs."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [62, 70]
+            note: "EXPECTED_SHA256 map verified at runtime by check_sha (lines 134-144)."
+          - file: datasets/zhang-adaptive-abiraterone/build_reference.py
+            lines: [1, 120]
+            note: "Deterministic parser extracting reference.json directly from vendored PMC XMLs and KMPlotTrial.m."
+      code-traceability:
+        value: 88
+        rationale: >-
+          Every equation, table lookup, parameter constant, and Lean correspondence is clearly tagged
+          with source keys ([Z17], [Z22], [C17], [C22], [LEAN]) and epistemic labels (measured, assumed,
+          simulated, proved) directly in docstrings and inline comments. Each modeling function maps
+          cleanly to a specific equation or author MATLAB script. Minor deductions: the non-standard
+          left-endpoint convention in km_median is not flagged as deviating from standard KM estimators
+          or KMPlotTrial.m; the min-across-estimators rule in recount_clinical and the t_max - 1 window
+          endpoint in analyse_trial lack inline justification against prereg.json.
+        evidence:
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [7, 35]
+            note: "Top-level source registry ([Z17], [Z22], [C17], [C22], [LEAN]) and epistemic label definitions."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [181, 320]
+            note: "Inline equation and MATLAB file citations on enumerate_matrices, growth_tminus, rhs3, step3, equilibrium3, simulate3, growth_resistant, rhs2, day_step2, and expand_schedule."
+      repro-package:
+        value: 74
+        rationale: >-
+          Deterministic seeded execution (seed 20171128), 45-assertion --self-test with deterministic
+          digest (2a38672e83167216), strict input SHA-256 checks, and byte-identical metrics.csv plus
+          0 numerical diffs in run.json upon full independent re-run. However, two material defects
+          lower the score: (1) the documented default invocation (`python models/2017-zhang-adaptive-abiraterone.py`,
+          line 38) omits `--lean-dry-run` even though `datasets/zhang-adaptive-abiraterone/lean-dry-run/propose-dry-run.json`
+          is vendored in the repo, causing C4(d) to be unevaluated, reducing scored criteria from 11 to 10,
+          and downgrading I1/I2 from 'proved' to 'stated and numerically tested, not proved'; moreover, the
+          stored run.json recorded a machine-local absolute path outside MorphoLib; (2) requirements.lock.txt
+          pins Python 3.14.7 / numpy 2.5.4 / scipy 1.16.3 / matplotlib 3.10.7, whereas both stored run.json
+          and the assessment venv run Python 3.15.2 / numpy 2.5.5 / scipy 1.18.1 / matplotlib 3.11.2.
+        evidence:
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [37, 41]
+            note: "Documented default invocation omits --lean-dry-run."
+          - file: models/2017-zhang-adaptive-abiraterone.py
+            lines: [1042, 1045]
+            note: "Omitting --lean-dry-run leaves part_d=None and C4 outcome='not-evaluated (d: no propose.mjs output given)', changing I1/I2 status at line 1090."
+          - file: datasets/zhang-adaptive-abiraterone/run.json
+            lines: [3378, 3386]
+            note: "Stored provenance command_line references a machine-local path outside MorphoLib (/Users/jdietz/Documents/GitHub/dev/delphisci-cancer/.../propose-dry-run.json)."
+          - file: requirements.lock.txt
+            lines: [1, 25]
+            note: "Pinned package versions drift from the Python 3.15.2 / numpy 2.5.5 / scipy 1.18.1 environment recorded in run.json."
+    defects:
+      - id: D1
+        severity: high
+        file: models/2017-zhang-adaptive-abiraterone.py
+        lines: [376, 392]
+        what: >-
+          km_median returns the smallest event time where S(t) <= 0.5 + 1e-12 instead of the standard
+          Brookmeyer-Crowley / R survfit midpoint when S(t) = 0.5 exactly; paired with recount_clinical
+          (lines 790-805) choosing best = min(...) across three distinct estimators (including invalid
+          plain medians for right-censored data).
+        effect_on_result: >-
+          On KMPlotTrial.m control data (n=16, 0 censored, S(13.8)=0.5000, S(14.8)=0.4375), km_median
+          reports 13.8 instead of the true KM median 14.3; recount_clinical masks this error by selecting
+          kmplot_plain_median=14.3 via min(...). Does not change C5/C6 because survival never hits 0.5
+          exactly in those cohorts.
+      - id: D2
+        severity: high
+        file: models/2017-zhang-adaptive-abiraterone.py
+        lines: [37, 41]
+        what: >-
+          Default invocation omits --lean-dry-run (handled at lines 1042-1045, 1090, 1100) despite
+          datasets/zhang-adaptive-abiraterone/lean-dry-run/propose-dry-run.json being vendored in the
+          repository, and stored run.json (line 3381) points to a machine-local absolute path outside
+          MorphoLib.
+        effect_on_result: >-
+          Running the documented command fails to reproduce stored run.json: C4 becomes 'not-evaluated',
+          scored count drops from 11 to 10, and per-interpretation statuses I1/I2 downgrade from 'proved'
+          to 'stated and numerically tested, not proved'.
+      - id: D3
+        severity: medium
+        file: models/2017-zhang-adaptive-abiraterone.py
+        lines: [703, 729]
+        what: >-
+          Three minor simulation/aggregation defects in the 2022 ideal-rule evaluation: (a) simulate2
+          (lines 336-349) leaves u[t_first]=0 when t_first>0 (copying solveSRODE_Adaptive.m), creating
+          a spurious 1-day holiday on P1010 (1/120=0.83%); (b) end_sim = min(t0 + p['ttp_rule'][0], t_max - 1)
+          (line 706) truncates simulated_window_days by 1 day relative to record_days_after_first_abiraterone
+          (t_max - t0, line 710); (c) C8 pools all 212 simulated cycle lengths across patients (line 722)
+          rather than taking per-patient medians, and hardcodes n_eval = len(ADAPTIVE) = 17 (line 1073)
+          despite P1010 having 0 cycles.
+        effect_on_result: >-
+          Small numerical shifts (e.g., per-patient median of simulated cycle lengths is 60.0 days vs
+          pooled 59.0 days; P1010 sim_off is 0.0083 instead of 0.0), none of which flip C7 or C8 verdicts
+          (both remain clear failures).
+      - id: D4
+        severity: medium
+        file: models/2017-zhang-adaptive-abiraterone.py
+        lines: [1089, 1100]
+        what: >-
+          overall_status_rule (from prereg.json line 209, coded at lines 1089-1100) omits C9, C10, and
+          C11 from the I3/I4 aggregation logic and falls through to status='mixed' for unspecified
+          combinations (e.g., I3='mixed' or I1/I2 not proved when I3='supported'). In addition, C5/C6/C11
+          evaluate in-sample fits on mismatched cohort sizes (n=15 SOC omitting the 16th control patient
+          at 32.0 months vs n=17 adaptive including noncompliant P1002) using the recorded schedule rather
+          than the ideal rule.
+        effect_on_result: >-
+          No change to overall status here (since C1 fails, I3='refuted' triggers status='refuted'), but
+          makes C5/C6/C11 weak circular checks and leaves C9-C11 unrepresented in the formal status rule.
+      - id: D5
+        severity: low
+        file: requirements.lock.txt
+        lines: [1, 25]
+        what: >-
+          requirements.lock.txt pins Python 3.14.7, numpy 2.5.4, scipy 1.16.3, matplotlib 3.10.7, and
+          pandas 2.3.3, whereas both stored run.json and the project venv execute on Python 3.15.2,
+          numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2, and pandas 3.1.2.
+        effect_on_result: >-
+          No numerical drift observed (0 diffs in run.json, byte-identical metrics.csv), but the lockfile
+          does not accurately describe the known-good execution environment.

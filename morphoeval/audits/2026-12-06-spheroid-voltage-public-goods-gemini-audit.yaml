@@ -1,0 +1,282 @@
+audit:
+  id: 2026-12-06-spheroid-voltage-public-goods-gemini-audit
+  rubric_version: 0.1.0
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor:
+    id: gemini-4-neon
+    label: "Gemini 4 Neon (blinded assessor)"
+    homepage: https://deepmind.google/technologies/gemini/
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: 069e19af
+    environment:
+      python: "3.15.2"
+    note: >-
+      Ran --self-test (42/42 checks passed in 66.4 s) and re-ran the full default run into $OUT/rerun
+      (completed in 423 s; run_output.json matched stored run_output.json bit-for-bit excluding seconds and
+      command; metrics.csv matched stored metrics.csv identically after CRLF/LF normalization). Independently
+      recomputed all analytical sigmoid and volunteer equilibria, quantified sphere-packing overlaps, checked
+      11 source texts against reference.json, fetched Archetti et al. (2015) PMC4330744 HTML and attempted to
+      fetch its SI PDF, and compiled all 5 Lean 4 laws with #print axioms plus 5 deliberately broken Lean variants.
+references:
+  archetti2015:
+    title: "Heterogeneity for IGF-II production maintained by public goods dynamics in neuroendocrine pancreatic cancer"
+    authors: "Archetti M, Ferraro DA, Christofori G"
+    year: 2015
+    doi: "10.1073/pnas.1414653112"
+  archetti2013_evolappl:
+    title: "Evolutionary game theory of growth factor production: implications for tumour heterogeneity and resistance to therapies"
+    authors: "Archetti M"
+    year: 2013
+    doi: "10.1111/eva.12056"
+  archetti2013_monolayer:
+    title: "Dynamics of growth factor production in monolayers of cancer cells and evolution of resistance to anticancer therapies"
+    authors: "Archetti M"
+    year: 2013
+    doi: "10.1111/eva.12092"
+  archetti2021:
+    title: "Defectors in cancer: Engineered defectors as a therapy for cancer"
+    authors: "Archetti M"
+    year: 2021
+    doi: "10.1002/eva.13191"
+  yang2013:
+    title: "Membrane potential and cancer progression"
+    authors: "Yang M, Brackenbury WJ"
+    year: 2013
+    doi: "10.3389/fphys.2013.00185"
+  pardo2014:
+    title: "The roles of K+ channels in cancer"
+    authors: "Pardo LA, Stühmer W"
+    year: 2014
+    doi: "10.1038/nrc3635"
+  payne2022:
+    title: "Potassium channel-driven bioelectric signalling regulates metastasis in triple-negative breast cancer"
+    authors: "Payne SL et al."
+    year: 2022
+    doi: "10.1016/j.ebiom.2021.103767"
+  grimes2014:
+    title: "A method for estimating the oxygen consumption rate in multicellular tumour spheroids"
+    authors: "Grimes DR et al."
+    year: 2014
+    doi: "10.1098/rsif.2013.1124"
+  jagiella2016:
+    title: "Inferring growth control mechanisms in growing multi-cellular spheroids of NSCLC cells from spatial-temporal image data"
+    authors: "Jagiella N et al."
+    year: 2016
+    doi: "10.1371/journal.pcbi.1004412"
+  browning2021:
+    title: "Quantitative analysis of tumour spheroid structure"
+    authors: "Browning AP et al."
+    year: 2021
+    doi: "10.7554/eLife.73020"
+  dovmark2017:
+    title: "Connexin-43 channels are a pathway for discharging lactate from glycolytic pancreatic ductal adenocarcinoma cells"
+    authors: "Dovmark TH et al."
+    year: 2017
+    doi: "10.1038/onc.2017.71"
+  aasen2019:
+    title: "Connexins in cancer: bridging the gap to the clinic"
+    authors: "Aasen T et al."
+    year: 2019
+    doi: "10.1038/s41388-019-0741-6"
+  lazzari2019:
+    title: "Absolute measurement of cellular voltage by fluorescence lifetime imaging"
+    authors: "Lazzari-Dean JR, Gest AMM, Miller EW"
+    year: 2019
+    doi: "10.7554/eLife.44522"
+  quicke2024:
+    title: "Optical electrophysiology of non-excitable cancer cells"
+    authors: "Quicke P et al."
+    year: 2024
+    doi: "10.1016/j.isci.2024.109356"
+simulations:
+  - id: spheroid-voltage-public-goods
+    name: "Voltage-coupled public goods game on a 3D tumour spheroid contact graph"
+    organism: "Generic mammalian tumour spheroid (no organism-specific specimen; parameters drawn from pancreatic insulinoma, breast, and PDAC literature plus an uninspectable private library)"
+    script: models/2026-spheroid-voltage-public-goods.py
+    output: docs/media/spheroid-voltage-public-goods_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs:
+      - archetti2015
+      - archetti2013_evolappl
+      - archetti2013_monolayer
+      - archetti2021
+      - yang2013
+      - pardo2014
+      - payne2022
+      - grimes2014
+      - jagiella2016
+      - browning2021
+      - dovmark2017
+      - aasen2019
+      - lazzari2019
+      - quicke2024
+    summary: >-
+      Builds a synthetic 859-cell 3D spherical packing (radius 90 um, cell radius 8.159 um, 3341 contacts),
+      verifies passive RC (V1-V4) and cubic bistable (V5-V6) bioelectric dynamics plus broken-variant checks (V7),
+      runs well-mixed public goods games (G1-G3) and whole-graph identity checks (G4), and runs spatial death-birth
+      public goods games under two explicitly assumed voltage/coupling hypotheses (H-cost for uniform and radial
+      voltage fields in S1-S2; H-range mapping gap-junction coupling kappa to graph sharing distance d in S3-S4),
+      a two-basin voltage pattern persistence check (S5), and switch-invariance checks (S6). I ran --self-test
+      (42/42 passed) and the full default script (423 s), reproducing run_output.json bit-for-bit (13/17 criteria
+      passed; V7, G1, S2, S3 failed) and metrics.csv identically after line-ending normalization.
+    scores:
+      model-fidelity:
+        value: 68
+        rationale: >-
+          The passive RC ODE, cubic bistable ODE, normalized logistic and volunteer benefit rows, binomial and
+          hypergeometric equilibrium root solvers, and incremental death-birth payoff bookkeeping are cleanly
+          implemented and verified to machine precision (V1-V6, G3-G4). However, five substantive fidelity defects
+          reduce the score: (1) under fitness-proportional death-birth on the contact graph, the volunteer game
+          deterministically drives producers to extinction with identical trajectories for every d >= 2 (S3 fails;
+          d=2, 3, 5 absorb at identical generations [36, 18, 31, 31, 27]), contradicting the cited sharing-range
+          premise; (2) setting baseline fitness f0 = 0.0 clips negative producer payoffs (b(j) - c < 0 for j <= 12 at
+          c=0.02 and j <= 14 at c=0.08) to FITNESS_FLOOR = 1e-12 and leaves the low-cost regime (r=0.005 in G1,
+          c0=0.02 in null/uniform_hyper) prone to fixation at 1.0 before the averaging window (failing G1 and S2;
+          Archetti et al. 2015 SI defining fitness was unavailable); (3) make_spheroid requests packing=0.64 inside
+          a rigid 90 um sphere, leaving 2,871 of 3,341 contact pairs (85.9%) physically overlapping with max
+          overlap 10.36% of a diameter (> 6% contact shell); (4) run_well_mixed draws dead = rng.integers(0, pop,
+          pop) with replacement and assigns new[dead] = s[parents], overwriting duplicates so ~36.8% of cells skip
+          updating each generation; and (5) the asymmetric-coupling broken variant in V7 uses index-ordered directed
+          edges on randomly placed cells whose directional errors nearly cancel across the 34-cell seeded patch
+          (RC2 residual 0.00913 mV <= 0.01 mV, failing V7 on the default spheroid).
+        evidence:
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [177, 208], note: "make_spheroid packs 859 spheres at phi=0.64 inside R=90 um; independent audit finds 2,871/3,341 contact pairs (85.9%) overlapping, max overlap 10.36% of cell diameter."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [261, 273], note: "passive_operator directed=True assigns one-way edges by lexicographic pair index i < j; on randomly indexed cells the mean-voltage leak nearly cancels (0.00913 mV <= 0.01 mV in V7)."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [528, 572], note: "run_death_birth implements fitness-proportional death-birth with f0=0.0 and FITNESS_FLOOR=1e-12 clipping; for volunteer games with d >= 2 every non-producer neighbour of a dying cell gets benefit 1 while producer neighbours get 1 - c, causing identical deterministic extinction for d=2, 3, 5."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [575, 604], note: "run_well_mixed updates via new[dead] = s[parents] with dead drawn with replacement, leaving ~1/e of sites un-updated and clipping negative payoffs to 1e-12; r=0.005 fixes to 1.0 in 9/10 runs (residual +0.1717, failing G1)."}
+      specimen-match:
+        value: 50
+        not_applicable: true
+        rationale: >-
+          No wet-lab specimen image, histological section, or organism-specific morphology paired with voltage and
+          growth-factor producer measurements exists for this theoretical synthesis (datasets/spheroid-voltage-public-goods/reference.json
+          explicitly records specimens as absent, and run_output.json notes 'no specimen'). The figure plots
+          synthetic 3D cell projections and simulation curves rather than side-by-side specimen comparisons.
+        evidence:
+          - {file: datasets/spheroid-voltage-public-goods/reference.json, lines: [4, 16], note: "Records specimens: 'none found' across extraction notes and candidate_data fields, confirming no wet-lab specimen pairs voltage or coupling with producer frequency."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [1034, 1065], note: "make_figure explicitly labels the resting-potential panel as parameter context only and the 3D spheroid panel as 'simulated only (no theorem on the graph, no specimen)'; no specimen image is compared."}
+      parameter-expressivity:
+        value: 58
+        rationale: >-
+          Well-mixed cost-ratio sweeps (G2), well-mixed volunteer group size (G3), and kappa-controlled pattern
+          persistence (S5) respond clearly and monotonically. On the 3D spheroid, however, parameter expressivity
+          breaks down at both boundaries: (1) under H-cost at default c0=0.02, both null and uniform_hyper saturate
+          completely at share = 1.0000 (5/5 runs fixated by gen 104-414), so a 4-fold cost reduction produces zero
+          observable effect and rim_depol saturates in 4/5 runs (delta = -0.0053, failing S2); (2) under the spatial
+          volunteer game, sharing range d has zero expressivity for all d >= 2 (d=2, 3, 5 all yield 0.0000 with
+          identical extinction times; S3 fails and S4 passes only because the kappa grid jumps from d=1 to d=5);
+          (3) hcost_sigma = -1 is only checked algebraically in S6, not swept in the main outputs; and (4) in
+          docs/media/spheroid-voltage-public-goods_comparison.png, panel (1,2) has colliding kappa=0/0.001/0.01
+          annotations and panel (0,0) slightly clips its left title edge.
+        evidence:
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [866, 895], note: "S1 passes only via non-strict >= with hyper=1.0000 and null=1.0000 saturated at fixation; S2 fails on rim_depol (-0.0053 vs <= -0.05); S3 fails on d=2 vs d=3 tie at 0.0000."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [146, 150], note: "hcost_sigma=-1 is not swept in spatial_block; kappa_values=(0, 0.001, 0.01, 0.1, 1.0) maps to d=(0, 0, 0, 1, 5), skipping d=2..4 where collapse is degenerate."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [972, 1095], note: "make_figure places kappa=0, 0.001, 0.01 text labels at overlapping coordinates around (0, 1.0) in panel (1,2) and clips the left edge of panel (0,0) title."}
+      morphometric-validation:
+        value: 50
+        not_applicable: true
+        rationale: >-
+          No empirical specimen dataset combining bioelectric voltage/coupling with growth-factor producer frequency
+          exists in the literature (reference.json lines 9-14; prereg.json line 87). The 12 literature rows in
+          metrics.csv (lines 48-60) are explicitly tagged 'PARAMETER (not model output)' checking fixed inputs
+          V_low=-65 mV and V_high=-20 mV against published voltage ranges, and cell radius a=8.159 um is fixed by
+          input (N=859, R=90 um, phi=0.64) rather than an emergent validated morphometric. Note also that the
+          synthetic packing's 85.9% overlapping contact pairs (max overlap 10.36%) is not validated against real
+          spheroid histology.
+        evidence:
+          - {file: datasets/spheroid-voltage-public-goods/reference.json, lines: [4, 16], note: "Documents that no specimen-level dataset joins voltage or coupling with producer frequency in a spheroid, making empirical biological validation of model outputs structurally inapplicable."}
+          - {file: datasets/spheroid-voltage-public-goods/metrics.csv, lines: [49, 60], note: "All 12 literature-compared rows are tagged 'PARAMETER (not model output)' checking fixed input voltages (-65 mV, -20 mV), while spatial output rows (lines 27-29) carry 'no reference (no theorem on the graph, no specimen)'."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [939, 969], note: "write_metrics marks spatial outputs as having no specimen reference and labels published voltage comparisons as parameter context rather than validated model outputs."}
+      source-traceability:
+        value: 80
+        rationale: >-
+          SOURCES.json and reference.json document DOIs, PMC/PMIDs, licenses, retrieval dates, and verbatim quotes
+          for 14 published papers, and load_reference enforces SHA-256 verification on reference.json. Independent
+          spot checks of 11 vendored texts and live-fetched Archetti et al. (2015) PMC4330744 confirmed every quoted
+          number matches its source; the unavailable Archetti 2015 SI PDF was confirmed inaccessible via both PMC
+          (JS challenge) and Europe PMC (non-OA error). Deductions: (1) core biophysical/geometry parameters come
+          from a private uninspectable repository (MesmerPrism/anatomical-compiler, SOURCES.json lines 209-215);
+          (2) SOURCES.json line 278 lists run.log in the dataset folder, but run.log is missing; and (3) script
+          line 43 loosely attributes the death-birth update to Archetti 2013 monolayer text line 43, whereas that
+          2013 paper uses pairwise comparison (Py - Px)/M rather than fitness-proportional death-birth.
+        evidence:
+          - {file: datasets/spheroid-voltage-public-goods/SOURCES.json, lines: [209, 215], note: "Private repository MesmerPrism/anatomical-compiler cited for passive RC, bistable, and geometry parameters; uninspectable by external assessors."}
+          - {file: datasets/spheroid-voltage-public-goods/SOURCES.json, lines: [276, 281], note: "Lists run.log under other_files_in_this_folder, but run.log is absent from datasets/spheroid-voltage-public-goods/."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [42, 46], note: "Cites Archetti 2013 monolayer text line 43 alongside the death-birth rule, omitting that Archetti 2013 uses pairwise comparison rather than fitness-proportional death-birth."}
+      code-traceability:
+        value: 86
+        rationale: >-
+          Every computational block is cleanly tagged ([GEOM], [RC], [BISTABLE], [GAME], [H-COST], [H-RANGE],
+          [NULL]) and cross-referenced to specific Lean laws, paper captions, or labelled assumptions; write_metrics
+          explicitly separates fixed parameters from model outputs, and S6 programmatically verifies switch
+          invariance. Minor deductions: (1) h_range_distance (lines 465-477) stops at the first shell dropping below
+          theta rather than literally taking the largest shell >= theta as stated in model.md (equivalent for
+          monotone shell ratios); (2) run_well_mixed (lines 577-602) comment omits that duplicate dead indices
+          overwrite earlier replacements; and (3) auxiliary posthoc_diagnostics.py (line 23) loads the script via a
+          machine-specific absolute path instead of a repo-relative path.
+        evidence:
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [100, 152], note: "DEFAULTS annotates every parameter with [library], [paper], or [assumed] origin."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [452, 479], note: "h_range_distance uses a 'still' flag that stops on first shell ratio < theta."}
+          - {file: datasets/spheroid-voltage-public-goods/posthoc_diagnostics.py, lines: [21, 27], note: "Hardcodes M = Path('/Users/jdietz/Documents/GitHub/dev/_cancer-refs/morpholib') to import the model script."}
+      repro-package:
+        value: 78
+        rationale: >-
+          The primary script is deterministic and reproduced run_output.json bit-for-bit across all floats, arrays,
+          and 17 criteria on a full independent re-run (423 s) plus 42/42 passing --self-test checks (66.4 s),
+          with SHA-256 input verification and SeedSequence-isolated worker seeds. Deductions: (1) auxiliary script
+          datasets/spheroid-voltage-public-goods/posthoc_diagnostics.py line 23 hardcodes an absolute user-home
+          path that breaks on any other clone or machine; (2) no pinned Python/package dependency manifest is
+          provided; (3) run.log listed in SOURCES.json line 278 is missing; and (4) write_metrics uses csv.writer
+          default CRLF line endings while stored metrics.csv uses LF, causing byte-level SHA-256 mismatch on re-run
+          even though text content is identical.
+        evidence:
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [95, 173], note: "SHA-256 verification of reference.json (9e6a7295...) and fixed default seed 20261205 yield bit-for-bit reproducible run_output.json."}
+          - {file: datasets/spheroid-voltage-public-goods/posthoc_diagnostics.py, lines: [23, 27], note: "Hardcoded absolute path breaks portability and reproducibility outside the author's local directory."}
+          - {file: models/2026-spheroid-voltage-public-goods.py, lines: [955, 970], note: "write_metrics opens CSV with newline='' and default csv.writer CRLF, differing in byte digest from LF-stored metrics.csv."}
+    defects:
+      - id: D1
+        severity: high
+        file: models/2026-spheroid-voltage-public-goods.py
+        lines: [528, 572]
+        what: "Fitness-proportional death-birth updating in the volunteer game on any graph makes d = 2, 3, 5 produce bit-for-bit identical deterministic extinction trajectories (absorbed at gens [36, 18, 31, 31, 27]), because whenever a dying cell has a producer neighbour, all of its neighbours lie within graph distance <= 2 <= d of that producer and every non-producer neighbour strictly out-competes every producer neighbour (1 vs 1 - c)."
+        effect_on_result: "Causes S3_range_lowers_share_on_graph to fail (d=2 and d=3 both tie at 0.0000); S4 passes only because the chosen kappa grid skips d=2..4 and jumps from d=1 to d=5."
+      - id: D2
+        severity: high
+        file: models/2026-spheroid-voltage-public-goods.py
+        lines: [124, 134, 540, 566, 597]
+        what: "Zero baseline fitness (f0 = 0.0) with FITNESS_FLOOR = 1e-12 clips negative producer payoffs (b(j) - c < 0 for j <= 12 at c=0.02 and j <= 14 at c=0.08) and combines with weak restoring force at low cost (r=0.005, c0=0.02) and N=859 without mutation to drive rapid absorption to fixation (share = 1.0): 9/10 well-mixed runs at r=0.005, 5/5 spatial null runs, 5/5 spatial uniform_hyper runs, and 4/5 spatial rim_depol runs fixate at 1.0."
+        effect_on_result: "Causes G1_ratio_law_location to fail (r=0.005 simulated 0.9773 vs law 0.8056, residual +0.1717), causes S2_radial_signature to fail (rim_depol delta = -0.0053 vs <= -0.05; null delta = 0.0), and leaves S1_uniform_voltage_shifts_share passing only because non-strict >= accepts hyper=1.0 == null=1.0."
+      - id: D3
+        severity: medium
+        file: models/2026-spheroid-voltage-public-goods.py
+        lines: [177, 208]
+        what: "make_spheroid sets sphere radius from infinite-volume packing phi = 0.64 inside a rigid finite ball of radius 90 um; 400 relaxation sweeps cannot resolve the resulting jamming, leaving 2,871 of 3,341 contact pairs (85.9%) overlapping (160 pairs > 5%, max overlap 10.36% of a cell diameter, exceeding the 6% contact shell)."
+        effect_on_result: "Distorts local spherical contact geometry and degree distribution relative to a non-overlapping sphere packing, though graph remains connected (min degree 3, mean degree 7.779)."
+      - id: D4
+        severity: medium
+        file: models/2026-spheroid-voltage-public-goods.py
+        lines: [261, 273, 688, 694]
+        what: "The asymmetric-coupling broken variant for V7 creates one-way edges by lexicographic index order (i < j) on randomly placed cells; directional current leaks across the 34-cell seeded patch (3.96% of tissue) nearly cancel in the tissue mean, yielding RC2 residual 0.009127 mV (below the pre-registered > 0.01 mV cutoff even though ~9,127x above RC2's 1e-6 mV tolerance)."
+        effect_on_result: "Causes V7_broken_variants_flagged to fail on the default 859-cell spheroid despite passing on the 260-cell --self-test."
+      - id: D5
+        severity: medium
+        file: models/2026-spheroid-voltage-public-goods.py
+        lines: [598, 602]
+        what: "run_well_mixed draws pop death indices with replacement (dead = rng.integers(0, pop, pop)) and assigns new[dead] = s[parents], silently overwriting colliding indices so ~36.8% of the population is not updated each generation."
+        effect_on_result: "Deviates from both standard Wright-Fisher and sequential Moran/death-birth updating, effectively scaling generational time by ~0.632 and slightly altering finite-size drift variance."
+      - id: D6
+        severity: medium
+        file: datasets/spheroid-voltage-public-goods/posthoc_diagnostics.py
+        lines: [23, 27]
+        what: "Hardcodes absolute local path M = Path('/Users/jdietz/Documents/GitHub/dev/_cancer-refs/morpholib')."
+        effect_on_result: "Breaks execution of the auxiliary post-hoc diagnostic script on any other machine or clone location."
+      - id: D7
+        severity: low
+        file: models/2026-spheroid-voltage-public-goods.py
+        lines: [955, 970, 972, 1095]
+        what: "write_metrics writes CRLF line endings whereas stored metrics.csv has LF (causing SHA-256 mismatch on re-run); make_figure overlaps kappa=0/0.001/0.01 labels in panel (1,2) and clips the left edge of panel (0,0) title; SOURCES.json line 278 lists run.log which is absent."
+        effect_on_result: "Minor reproducibility and visual-presentation defects; no effect on numerical simulation outputs."

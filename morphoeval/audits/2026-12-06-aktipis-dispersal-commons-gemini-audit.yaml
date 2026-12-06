@@ -1,0 +1,338 @@
+audit:
+  id: 2026-12-06-aktipis-dispersal-commons-gemini-audit
+  rubric_version: 0.1.0
+  date: "2026-12-06"
+  role: second_assessor
+  blinded: true
+  assessor:
+    id: gemini-4-neon
+    label: "Gemini 4 Neon (blinded assessor)"
+    homepage: https://deepmind.google
+  checkpoint:
+    repository: https://github.com/fractastical/morpholib
+    commit: 069e19af
+    environment:
+      python: "3.15.2"
+      numpy: "2.5.5"
+      scipy: "1.18.1"
+      matplotlib: "3.11.2"
+      pandas: "3.1.2"
+    note: >-
+      Ran --self-test (38/38 passed), --analyze (0 diff on summary.json; 0 non-CRLF diff on
+      metrics.csv), independently recomputed all criteria C1-C10 from runs.jsonl and reference.json,
+      and re-ran 50 of 358 stored runs (all 40 control runs, 4 extinct exp1 runs, 3 extinct
+      sensitivity runs, and 3 full 200,000-step surviving runs: exp1 c=1.5 rep 3, exp2 c=3.0 rep 0,
+      exp3 k=0.05 rep 0; 50/50 bit-exact matches with 0.00e+00 difference). Did not re-run the full
+      220-run primary suite (~7.5 h wall-clock in run.log) or the 120 post-hoc runs. Independently
+      fetched PMC3273626 XML and Figures 2, 4, and 6 to verify paper rules, text statistics, and
+      eye read-offs via pixel digitization. Compiled both Lean 4 files, printed axioms, and tested
+      deliberately broken variants.
+references:
+  aktipis2012:
+    title: "Dispersal evolution in neoplasms: the role of disregulated metabolism in the evolution of cell motility"
+    authors: "Aktipis CA, Maley CC, Pepper JW"
+    venue: "Cancer Prevention Research 5(2):266-275"
+    year: 2012
+    doi: "10.1158/1940-6207.CAPR-11-0004"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3273626/"
+simulations:
+  - id: aktipis-dispersal-commons
+    name: "Aktipis, Maley & Pepper (2012) dispersal evolution in neoplasms"
+    organism: "none (abstract normal and neoplastic cells in an agent-based model; no biological specimen)"
+    script: models/2012-aktipis-dispersal-commons.py
+    output: docs/media/aktipis-dispersal-commons_comparison.png
+    domain: cancer-cell-cooperation
+    status: evaluated
+    source_refs:
+      - aktipis2012
+    summary: >-
+      Re-implements the 51x51 toroidal agent-based model of Aktipis, Maley & Pepper (2012) in
+      vectorized NumPy (verified against a literal one-cell-at-a-time reference step in
+      --self-test), adds two formalizable reductions (two-patch stayer-vs-commuter threshold and
+      whole-grid resource balance), and evaluates 10 pre-registered criteria against the paper's
+      reported NetLogo simulation outputs. Re-ran --self-test (38/38 pass), --analyze (exact match
+      to stored summary.json and metrics.csv), independent recomputation of C1-C10 from runs.jsonl,
+      and 50 stored simulations including three full 200,000-step surviving runs (50/50 bit-exact
+      reproduction). Under the pre-registered protocol (r=1, literal c), the script fails to
+      reproduce the paper's quantitative outputs across all three experiments: Experiment 1 suffers
+      8/10 extinction at c=1.5 and 10/10 at c>=2.0 (rendering C1 inconclusive and failing C2, C3,
+      C4), Experiment 2 shows a non-monotonic bistable takeover at c_neo=2.5 (77.8% neoplastic
+      share; failing C6 and C7, passing C5 direction), and Experiment 3 shows motility increasing
+      with the assumed energy cost per move (Spearman +0.94 for normal; failing C8). Self-consistency
+      checks C9 and C10 pass.
+    scores:
+      model-fidelity:
+        value: 52
+        rationale: >-
+          The code cleanly implements the paper's published ODD/Appendix mechanics (51x51 torus,
+          continuous cell coordinates, heading 0-359 deg, step length 1, 8-neighbor diffusion,
+          N(0, 0.01) motility mutation on one daughter, 0.01 symmetric type switching, E*=50,
+          theta=1, E0=5, mu0=0.001, R0~U(0,50), 200k/100k/10 protocol), and proves via
+          step_reference that the vectorized update is mathematically identical to the paper's
+          one-cell-at-a-time random order. However, fidelity is materially degraded by three
+          issues: (1) the pre-registered default renewal=1.0 was adopted after misreading Table 1
+          (both Table 1 and Table 2 in PMC3273626 print .1, not 1), which contributes to rapid
+          extinction at c>=1.5; (2) the assumed Experiment 3 motility-cost rule (flat energy
+          deduction S[EN] -= move_cost per move) produces the opposite sign to Fig. 6 (motility
+          rises with cost, Spearman +0.94 for normal); and (3) even under the post-hoc scaled
+          reading (renewal=0.1, c=0.1*rate), evolved motility stays 77-184% above Fig. 2b and
+          Experiment 2 loses coexistence (neoplastic share 0.79-0.88 at c_neo=1.5-2.5), leaving an
+          unresolved structural gap with the authors' unpublished NetLogo 4.0.2 code.
+        evidence:
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [130, 148]
+            note: "Params dataclass defining all paper and assumed parameters; renewal defaults to 1.0 despite Tables 1 and 2 printing .1."
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [215, 363]
+            note: "Vectorized step() and literal sequential step_reference() implementing M1-M6; move_cost deducted from energy at line 242."
+          - file: datasets/aktipis-dispersal-commons/summary.json
+            lines: [10, 48]
+            note: "Registered protocol outcomes: C1 inconclusive (8/10 extinct at c=1.5, 10/10 at c>=2), C2/C3/C4/C6/C7/C8 all fail; C5/C9/C10 pass."
+          - file: datasets/aktipis-dispersal-commons/summary.json
+            lines: [670, 712]
+            note: "Post-hoc scaled reading (renewal=0.1, draw=0.1*rate) still fails C2 (0/6 within 25%), C4 (0/10 extinct at c=2.5), C6 (share 0.79-0.88), and C7 (0/12 within 25%)."
+      specimen-match:
+        value: 50
+        not_applicable: true
+        rationale: >-
+          Structurally not applicable: Aktipis, Maley & Pepper (2012) models no biological
+          organism and reports no empirical specimen or anatomical image (reference.json explicitly
+          records specimens: 'none found'). Furthermore, the script's figure
+          (aktipis-dispersal-commons_comparison.png) renders summary scatter plots of population
+          counts and scalar motility rates rather than spatial grid morphologies (such as the
+          paper's Figs. 1, 3, and 5). For completeness, on the summary-plot comparison against the
+          paper's simulated Figs. 2, 4, and 6, the script's blue curves diverge visibly and
+          substantially from the red paper read-offs in five of the six panels.
+        evidence:
+          - file: datasets/aktipis-dispersal-commons/reference.json
+            lines: [16, 18]
+            note: "Records specimens: 'none found', states the paper reports no empirical measurements or specimen datasets, and notes every reference value is a simulated NetLogo output."
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [1060, 1183]
+            note: "draw_figure() renders six summary scatter/curve panels (cell counts, scalar motility rates, two-patch region) rather than spatial morphologies or biological specimens."
+      parameter-expressivity:
+        value: 40
+        rationale: >-
+          All 15 model parameters and modelling assumptions (A1, A7, A10, renewal, diffusion) are
+          cleanly exposed as CLI flags, and c controls surviving cell count (P r / c) and evolved
+          motility monotonically on the three levels where populations persist (c=0.5, 1.0, 1.5).
+          However, across the stated parameter ranges the model fails monotonic, well-behaved
+          control on three counts: (1) in Experiment 1, populations go 100% extinct across half
+          the stated c range (2.0, 2.5, 3.0) and 80% extinct at c=1.5; (2) in Experiment 2,
+          neoplastic motility and cell share behave sharply non-monotonically across c_neo > 1
+          (neoplastic share 0.254 -> 0.042 -> 0.778 -> 0.014; neoplastic motility 0.398 -> 0.340
+          -> 0.540 -> 0.321), with bistable takeover at c_neo=2.5; and (3) in Experiment 3,
+          increasing move_cost from 0 to 0.05 fails to reduce motility (normal Spearman +0.94,
+          neoplastic +0.37).
+        evidence:
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [1413, 1432]
+            note: "All 15 parameters and assumption toggles exposed on CLI."
+          - file: datasets/aktipis-dispersal-commons/summary.json
+            lines: [58, 270]
+            note: "Experiment 1 extinction across c=1.5 (8/10) and c=2.0, 2.5, 3.0 (10/10 each)."
+          - file: datasets/aktipis-dispersal-commons/summary.json
+            lines: [326, 390]
+            note: "Experiment 2 non-monotonic jump at c_neo=2.5 (share 0.778, motility 0.511/0.540 vs 0.303/0.340 at c_neo=2.0 and 0.301/0.321 at c_neo=3.0)."
+          - file: datasets/aktipis-dispersal-commons/summary.json
+            lines: [398, 473]
+            note: "Experiment 3 motility increases with move_cost (normal 0.305 -> 0.358 -> 0.350, Spearman +0.94; neoplastic 0.396 -> 0.432 -> 0.419, Spearman +0.37)."
+      morphometric-validation:
+        value: 50
+        not_applicable: true
+        rationale: >-
+          Structurally not applicable under MorphoEval's biological-validation sub-axis: there are
+          no biological specimens, no measured empirical datasets (reading I4 is explicitly left
+          untested), and no morphometric/shape quantities computed on spatial form. The script does
+          compute quantitative summary metrics (cell counts, scalar movement probabilities, OLS R^2,
+          paired t, Spearman rho, extinction counts) with residuals in metrics.csv, but exclusively
+          against the source authors' own simulated NetLogo outputs (where it fails C2, C3, C4, C6,
+          C7, C8 and is inconclusive on C1).
+        evidence:
+          - file: datasets/aktipis-dispersal-commons/reference.json
+            lines: [16, 18]
+            note: "Confirms no empirical biological measurements or specimens exist; all 70 reference records are the source authors' NetLogo simulation outputs."
+          - file: datasets/aktipis-dispersal-commons/metrics.csv
+            lines: [1, 50]
+            note: "Contains only scalar population counts, movement probabilities, OLS R^2, and extinction counts compared against simulated paper outputs, with no morphometric or spatial-shape observables."
+      source-traceability:
+        value: 86
+        rationale: >-
+          Strong provenance and licensing hygiene: DOI, PMID, and PMCID are recorded and verified
+          live (fetched PMC3273626 XML and Figures 2, 4, 6 match recorded SHA-256 digests byte for
+          byte); reference.json is SHA-256 pinned in the script and checked at load time and in
+          --self-test; SOURCES.json logs URLs, UTC timestamps, byte sizes, SHA-256s, licence status
+          (none stated, no copyrighted text/images vendored), and failed requests (PMC OA HTTP 404);
+          and independent pixel digitization of Figures 2, 4, and 6 confirms the builder's eye
+          read-offs are accurate within ~0.5-2%. Deductions: (1) pre-registered model.md misread
+          Table 1 as giving renewal=1 (actually .1); (2) reference.json was amended after the runs
+          began (both hashes transparently recorded, no numeric values changed); and (3) figure
+          read-offs were done by eye rather than a reproducible digitizer script.
+        evidence:
+          - file: datasets/aktipis-dispersal-commons/SOURCES.json
+            lines: [1, 139]
+            note: "Complete fetch log with URLs, UTC timestamps, byte counts, SHA-256 digests, and licence notes."
+          - file: datasets/aktipis-dispersal-commons/reference.json
+            lines: [1, 25]
+            note: "Transparent simulation-vs-measurement labelling, post-start text correction note with prior SHA-256, and known source inconsistencies."
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [105, 175]
+            note: "Hard-pinned SHA-256 verification of reference.json in load_reference()."
+      code-traceability:
+        value: 85
+        rationale: >-
+          Each parameter, sub-step (M1-M6), assumption (A1-A10), and two-patch/balance rule (T1-T5,
+          B1) is explicitly documented with the corresponding paper section/table or Lean theorem
+          name. A literal one-cell-at-a-time implementation (step_reference) is included alongside
+          the vectorized step() and checked for state-by-state equivalence across three regimes in
+          --self-test. Deductions: (1) assumption A10 (daughter_heading='inherit') was introduced
+          after pre-registration and is absent from model.md; (2) post-hoc scaled runs are wired
+          into make_jobs(), analyze(), and draw_figure() (clearly labelled as not pre-registered,
+          but mixing exploratory runs into the primary analysis pipeline); and (3) simulate()
+          analytically extrapolates S_end after extinction, making the C10 window balance residual
+          algebraically 0.0 on the 38 pre-warmup extinct runs without executing step() in the window.
+        evidence:
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [28, 66]
+            note: "Top-level mapping of M1-M6 to paper sections, A1-A10 assumptions (noting A10 deviation), and Lean rules T1-T5, B1."
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [206, 363]
+            note: "Line-by-line citations to Appendix/Tables/assumptions in diffuse(), step(), and step_reference()."
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [433, 439]
+            note: "Analytical extrapolation of S_end and S_start after extinction."
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [555, 570]
+            note: "Post-hoc scaled experiments added to make_jobs() after initial runs."
+      repro-package:
+        value: 82
+        rationale: >-
+          Excellent deterministic reproducibility: SeedSequence([BASE_SEED, exp, level, rep])
+          reproduced 50 of 50 re-run stored simulations bit-for-bit (including three full
+          200,000-step surviving runs from exp1, exp2, and exp3, all with 0.00e+00 numerical diff),
+          --self-test passed 38/38 checks (including tampered-reference rejection and broken-variant
+          rejection), and --analyze reproduced summary.json with 0 diff and metrics.csv with 0
+          content diff. Resume-safe runs.jsonl keying and clear CLI usage are provided. Deductions:
+          (1) requirements.lock.txt is stale relative to the runtime environment (Python 3.14.7 /
+          numpy 2.5.4 / scipy 1.16.3 vs actual 3.15.2 / 2.5.5 / 1.18.1) and the script records no
+          Python/package versions or commit hash in runs.jsonl or summary.json; (2) benchmark.txt
+          severely underestimated full-suite wall-clock time (projected 24 min vs 26,961 s / 7.5 h
+          actual in run.log, with single exp2 runs taking up to 14,606 s); and (3) metrics.csv uses
+          CRLF from csv.DictWriter vs LF in the stored file.
+        evidence:
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [111, 128]
+            note: "Deterministic BASE_SEED and fixed protocol constants."
+          - file: models/2012-aktipis-dispersal-commons.py
+            lines: [1190, 1389]
+            note: "38-check --self-test covering SHA-256 pinning, conservation, sequential equivalence, exact rational Lean rules, broken variants, and seed determinism."
+          - file: requirements.lock.txt
+            lines: [1, 50]
+            note: "Lockfile from 2026-10-17 (Python 3.14.7, numpy 2.5.4, scipy 1.16.3) lags the runtime venv (3.15.2, 2.5.5, 1.18.1)."
+          - file: datasets/aktipis-dispersal-commons/benchmark.txt
+            lines: [1, 3]
+            note: "Projected 24 min for 180 runs on 6 workers vs 26,961 s (~7.5 h) actual in datasets/aktipis-dispersal-commons/run.log."
+    defects:
+      - id: D1
+        severity: high
+        file: models/2012-aktipis-dispersal-commons.py
+        lines: [134, 303]
+        what: >-
+          Under the registered protocol (renewal=1.0, literal c), the re-implementation fails to
+          reproduce the paper's Experiment 1 survival, cell counts, and evolved motility (8/10
+          extinct at c=1.5 and 10/10 at c>=2.0 vs paper's 0/10 up to c=2.0; evolved motility
+          2.5x-4x higher than Fig. 2b), and fails Experiment 2 motility magnitudes (0/12 within
+          25%). Even under the post-hoc scaled-rate reading (renewal=0.1, c=0.1*rate), motility
+          stays 77-184% above Fig. 2b and Experiment 2 loses coexistence (share 0.79-0.88).
+        effect_on_result: >-
+          Renders C1 inconclusive (only 2 levels with >=3 surviving runs) and causes C2, C3, C4,
+          and C7 to fail; indicates an unresolved mismatch with the authors' unpublished NetLogo
+          program.
+      - id: D2
+        severity: high
+        file: models/2012-aktipis-dispersal-commons.py
+        lines: [241, 242]
+        what: >-
+          Experiment 3 motility cost (assumption A7: S[EN, mv] -= p.move_cost deducted from energy
+          per move) produces the opposite qualitative effect from Fig. 6: normal motility rises
+          with cost (0.305 -> 0.358 -> 0.350, Spearman +0.94), neoplastic motility is non-monotonic
+          (0.396 -> 0.432 -> 0.419, Spearman +0.37), and neoplastic cells displace normal cells
+          (571 -> 1470 vs paper's 860 -> 1030).
+        effect_on_result: >-
+          Fails C8 on both cost-ordering clauses (2 of 3 parts fail); A7 is clearly not how the
+          paper's NetLogo code implemented motility cost.
+      - id: D3
+        severity: high
+        file: datasets/aktipis-dispersal-commons/reference.json
+        lines: [20, 43]
+        what: >-
+          The pre-registered model.md (line 85) misread Table 1 of PMC3273626 as giving renewal=1
+          ('three statements against one'), whereas both Table 1 and Table 2 actually print .1.
+          Corrected only after the registered runs had started (2026-12-05T16:39:44Z).
+        effect_on_result: >-
+          Biased the pre-registered default choice toward renewal=1.0 with literal c, where initial
+          resource pools exhaust 10x faster than at renewal=0.1 and kill populations at c>=1.5
+          before motility can evolve from mu0=0.001.
+      - id: D4
+        severity: medium
+        file: models/2012-aktipis-dispersal-commons.py
+        lines: [754, 844]
+        what: >-
+          Experiment 2 at c_neo=2.5 exhibits bistability and neoplastic takeover (8/10 runs at
+          ~95.6% neoplastic share, 1 normal-dominated, 1 transitioning/drifting with 33.5%
+          neoplastic motility drift across the collection window; mean share 0.778, motility
+          0.511/0.540), unlike c_neo=2.0 (share 0.042) and c_neo=3.0 (share 0.014). Additionally,
+          the convergence drift check (lines 754-761) is applied only to exp1, so the drifting
+          exp2 run (rep 8) is never flagged in summary.json.
+        effect_on_result: >-
+          Fails C6 on both coexistence (<0.5) and peak-at-c_neo=1 clauses, produces a +356.6%
+          outlier in C7, and hides a non-equilibrated exp2 replicate from the summary drift report.
+      - id: D5
+        severity: medium
+        file: models/2012-aktipis-dispersal-commons.py
+        lines: [1008, 1058]
+        what: >-
+          Pre-registered status_rule (and its implementation in status_rule()) lets inconclusive_if
+          clause 1 (<3 levels with >=3 surviving runs in exp1) classify the entire reproduction
+          as 'inconclusive' even when all five number criteria (C2, C3, C4, C6, C7) and C8 fail,
+          excludes C8 from I1-simulation status, and leaves I3-mean-field undefined when L2 passes
+          but C10 part 2 fails (or vice versa).
+        effect_on_result: >-
+          Massive unpredicted extinction in Experiment 1 masks a broad quantitative reproduction
+          failure as 'inconclusive' under the registered rule.
+      - id: D6
+        severity: medium
+        file: models/2012-aktipis-dispersal-commons.py
+        lines: [53, 54]
+        what: >-
+          Assumption A10 (daughter_heading='inherit') was added to the script after
+          pre-registration without appearing in model.md (and no sensitivity run with 'random'
+          daughter heading was executed), and post-hoc scaled runs are mixed into runs.jsonl,
+          metrics.csv, summary.json, and panel 0,1 of the comparison figure (albeit clearly
+          labelled as not pre-registered).
+        effect_on_result: >-
+          Minor deviation from the pre-registered specification and visual mixing of post-hoc runs
+          into the primary comparison figure; does not alter registered criterion outcomes.
+      - id: D7
+        severity: low
+        file: models/2012-aktipis-dispersal-commons.py
+        lines: [433, 439]
+        what: >-
+          For runs extinct before the collection window (all 38 extinct exp1 runs died at step
+          <=124 < warmup=100000), simulate() extrapolates S_start and S_end analytically using B1,
+          so their C10 balance_residual is algebraically 0.0 without running step() during the
+          window (the remaining 142 non-extinct runs do exercise step() and achieve <=1.15e-16).
+        effect_on_result: >-
+          Does not invalidate C10 (142 full-window runs still pass at 1.15e-16), but overstates the
+          effective count of full-window conservation checks reported as 180 runs.
+      - id: D8
+        severity: low
+        file: requirements.lock.txt
+        lines: [1, 50]
+        what: >-
+          Pinned lockfile lags the current environment (Python 3.14.7 / numpy 2.5.4 / scipy 1.16.3
+          vs 3.15.2 / 2.5.5 / 1.18.1), runtime versions are not stamped into summary.json or
+          runs.jsonl, and benchmark.txt underestimated wall-clock time by ~18x.
+        effect_on_result: >-
+          No numerical corruption observed (50/50 re-run simulations matched bit-for-bit), but
+          weakens standalone environment provenance.
