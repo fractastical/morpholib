@@ -1,0 +1,820 @@
+{
+ "model": "aktipis-dispersal-commons",
+ "written": "2026-12-05T16:05:26Z",
+ "corrected": "2026-12-05T16:39:44Z (two sentences about which table gives which renewal rate; no reference value changed; previous SHA-256 b790b82f57b6c5a8ffb9768158e4ceec880662c1c998e2edf6d64bdab00bece1)",
+ "source": {
+  "citation": "Aktipis CA, Maley CC, Pepper JW (2012) Dispersal evolution in neoplasms: the role of disregulated metabolism in the evolution of cell motility. Cancer Prev Res 5(2):266-275",
+  "doi": "10.1158/1940-6207.CAPR-11-0004",
+  "pmid": "21930797",
+  "pmcid": "PMC3273626",
+  "licence": "none stated (NIH author manuscript in PMC); numbers restated, no text or figure copied",
+  "delphi_claims": [
+   "cancer-game-2012-dispersal-evolution-01",
+   "cancer-game-2012-dispersal-evolution-02"
+  ]
+ },
+ "what_these_numbers_are": "Every value under 'reference' is an output of the paper's authors' own NetLogo simulation: simulated, not measured. Values marked as read off a figure were read by eye from the published images by the builder of this model; their precision is a few per cent of the axis range and no digitizing tool was used. Comparing this script with them is a reproduction of a published simulation: agreement shows that two programs agree, not that tumours behave this way.",
+ "specimens": "none found",
+ "specimens_where_looked": "The paper reports no measurement and names no dataset. Looked in: the paper's reference list (its references 8, 10, 11, 17, 18, 19, 47); the candidate_data field of every related claim in claim-sources/cancer-cell-cooperation/extraction (coop, game, metabolic, metastasis, spheroid, acid, invasionmodels); thirteen PubMed queries logged in claim-sources/cancer-cell-cooperation/searches/model-aktipis-dispersal-commons.jsonl. No open table pairs a metabolic rate with a motility measure on the same cells. The specimen-match and morphometric-validation dimensions of the MorphoEval rubric therefore have no specimen to refer to; the only comparison is with the paper's own simulation outputs.",
+ "known_inconsistencies_in_the_source": [
+  "Renewal: 1 (Experiment 1 text: each location received 1 unit of resource per time step; Fig. 1 legend: enough for a single cell with normal metabolism) against .1 (Table 1 and Table 2, both). The Experiment 1 text also calls the six rates 'relative' to the resource delivery. Corrected 2026-12-05T16:39:44Z: this line first said that Table 1 gives 1, which was the builder's misreading; model.md and prereg.json, committed before the correction, carry the misreading.",
+  "Diffusion: .001 of a patch's resource split over 8 neighbours (Tables 1, 2) against .01 to each of 8 neighbours (Appendix).",
+  "Experiment 3 is described as identical to experiment 2 at neoplastic rate 1.5, but its cost-0 point (Fig. 6: motility about 0.131 and 0.183; about 1200 and 860 cells) differs from Fig. 4 at rate 1.5 (about 0.112 and 0.142; about 1750 and 570 cells).",
+  "Type switching is described as symmetric at .01 per division, yet at equal metabolic rates Fig. 4a shows about 730 neoplastic against 1880 normal cells (share about 0.28), not one half.",
+  "Cell number is described as falling 'in a logistical fashion' (R^2 = .9589); the read-offs at rates 0.5 to 2 are within 2% of 2601/c."
+ ],
+ "parameters": [
+  {
+   "name": "L",
+   "meaning": "grid side (torus)",
+   "value": 51,
+   "unit": "patches",
+   "status": "from the paper",
+   "source": "Methods, State variables and scales (51 x 51 toroidal lattice, 2601 microenvironments)"
+  },
+  {
+   "name": "r",
+   "meaning": "renewal",
+   "value": 1,
+   "unit": "resource per patch per time step",
+   "status": "from the paper (ambiguous)",
+   "source": "Experiment 1 description gives 1 and the Fig. 1 legend says enough for one normal cell; Table 1 and Table 2 both give .1",
+   "note": "1 adopted in the pre-registration (where Table 1 was misread as giving 1); 0.1 with literal rates is a pre-registered sensitivity run; 0.1 with the six rates read as relative (0.1 unit of resource per unit of rate) is a post-hoc run, not pre-registered"
+  },
+  {
+   "name": "delta",
+   "meaning": "diffusion",
+   "value": 0.001,
+   "unit": "fraction of a patch's resource per time step, split over 8 neighbours",
+   "status": "from the paper (ambiguous)",
+   "source": "Tables 1 and 2 give .001 split evenly between 8 neighbours; Appendix says a proportion .01 diffuses to each of 8 neighbours",
+   "note": "0.001 adopted; 0.08 in total is a sensitivity run"
+  },
+  {
+   "name": "theta",
+   "meaning": "death threshold",
+   "value": 1,
+   "unit": "resource on the patch",
+   "status": "from the paper",
+   "source": "Table 1"
+  },
+  {
+   "name": "E_star",
+   "meaning": "reproduction threshold",
+   "value": 50,
+   "unit": "energy in a cell",
+   "status": "from the paper",
+   "source": "Table 1"
+  },
+  {
+   "name": "sigma_mu",
+   "meaning": "standard deviation of the change of motility rate in one daughter",
+   "value": 0.01,
+   "unit": "probability units",
+   "status": "from the paper",
+   "source": "Table 1; Appendix, Model Schedule"
+  },
+  {
+   "name": "nu",
+   "meaning": "switching between normal and neoplastic",
+   "value": 0.01,
+   "unit": "per cell division (one daughter)",
+   "status": "from the paper",
+   "source": "Table 1; Experiment 2 description"
+  },
+  {
+   "name": "c",
+   "meaning": "metabolic (consumption) rate",
+   "value": [
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5,
+    3
+   ],
+   "unit": "resource per cell per time step",
+   "status": "from the paper",
+   "source": "Experiment 1 description; Table 1"
+  },
+  {
+   "name": "c_normal",
+   "meaning": "metabolic rate of normal cells in experiments 2 and 3",
+   "value": 1,
+   "unit": "resource per cell per time step",
+   "status": "from the paper",
+   "source": "Experiment 2 description"
+  },
+  {
+   "name": "c_neoplastic_exp3",
+   "meaning": "neoplastic metabolic rate in experiment 3",
+   "value": 1.5,
+   "unit": "resource per cell per time step",
+   "status": "from the paper",
+   "source": "Experiment 3 description"
+  },
+  {
+   "name": "mu_0",
+   "meaning": "initial motility rate",
+   "value": 0.001,
+   "unit": "probability per time step",
+   "status": "from the paper",
+   "source": "Table 1; Experiment 1 description"
+  },
+  {
+   "name": "E_0",
+   "meaning": "initial energy",
+   "value": 5,
+   "unit": "energy",
+   "status": "from the paper",
+   "source": "Table 1"
+  },
+  {
+   "name": "R_0",
+   "meaning": "initial resource of a patch",
+   "value": "uniform on 0 to 50",
+   "unit": "resource",
+   "status": "from the paper",
+   "source": "Table 1"
+  },
+  {
+   "name": "k",
+   "meaning": "motility cost",
+   "value": [
+    0,
+    0.01,
+    0.02,
+    0.03,
+    0.04,
+    0.05
+   ],
+   "unit": "energy per move (assumed unit)",
+   "status": "values from the paper; how it is charged is assumed",
+   "source": "Experiment 3 description gives the values and no rule"
+  },
+  {
+   "name": "steps, warmup, replicates",
+   "meaning": "protocol",
+   "value": [
+    200000,
+    100000,
+    10
+   ],
+   "unit": "time steps, time steps, runs per level",
+   "status": "from the paper",
+   "source": "Methods, Process overview and scheduling; Appendix, Observation"
+  },
+  {
+   "name": "heading",
+   "meaning": "direction of movement",
+   "value": "uniform on 0 to 359 degrees, redrawn after each move",
+   "unit": "degrees",
+   "status": "from the paper",
+   "source": "Table 1; Appendix, Model Schedule"
+  }
+ ],
+ "reference": [
+  {
+   "id": "exp1.n_cells.c0.5",
+   "value": 5200,
+   "unit": "cells (mean over runs, extinct runs included)",
+   "n": "10 runs",
+   "source": "Fig. 2a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.5
+  },
+  {
+   "id": "exp1.n_cells.c1",
+   "value": 2600,
+   "unit": "cells (mean over runs, extinct runs included)",
+   "n": "10 runs",
+   "source": "Fig. 2a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1
+  },
+  {
+   "id": "exp1.n_cells.c1.5",
+   "value": 1730,
+   "unit": "cells (mean over runs, extinct runs included)",
+   "n": "10 runs",
+   "source": "Fig. 2a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1.5
+  },
+  {
+   "id": "exp1.n_cells.c2",
+   "value": 1280,
+   "unit": "cells (mean over runs, extinct runs included)",
+   "n": "10 runs",
+   "source": "Fig. 2a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2
+  },
+  {
+   "id": "exp1.n_cells.c2.5",
+   "value": 300,
+   "unit": "cells (mean over runs, extinct runs included)",
+   "n": "10 runs",
+   "source": "Fig. 2a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "mean includes the runs that ended with no cells",
+   "level": 2.5
+  },
+  {
+   "id": "exp1.n_cells.c3",
+   "value": 170,
+   "unit": "cells (mean over runs, extinct runs included)",
+   "n": "10 runs",
+   "source": "Fig. 2a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "mean includes the runs that ended with no cells",
+   "level": 3
+  },
+  {
+   "id": "exp1.n_cells_surviving.c2.5",
+   "value": 1050,
+   "unit": "cells (the surviving runs, drawn as single points)",
+   "n": "2 runs",
+   "source": "Fig. 2a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "position of the upper outlier points; used for context, feeds no criterion",
+   "level": 2.5
+  },
+  {
+   "id": "exp1.n_cells_surviving.c3",
+   "value": 870,
+   "unit": "cells (the surviving runs, drawn as single points)",
+   "n": "3 runs",
+   "source": "Fig. 2a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "position of the upper outlier points; used for context, feeds no criterion",
+   "level": 3
+  },
+  {
+   "id": "exp1.motility.c0.5",
+   "value": 0.058,
+   "unit": "probability of moving per time step (mean over non-extinct runs)",
+   "n": "10 runs minus extinct runs",
+   "source": "Fig. 2b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.5
+  },
+  {
+   "id": "exp1.motility.c1",
+   "value": 0.11,
+   "unit": "probability of moving per time step (mean over non-extinct runs)",
+   "n": "10 runs minus extinct runs",
+   "source": "Fig. 2b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1
+  },
+  {
+   "id": "exp1.motility.c1.5",
+   "value": 0.162,
+   "unit": "probability of moving per time step (mean over non-extinct runs)",
+   "n": "10 runs minus extinct runs",
+   "source": "Fig. 2b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1.5
+  },
+  {
+   "id": "exp1.motility.c2",
+   "value": 0.2,
+   "unit": "probability of moving per time step (mean over non-extinct runs)",
+   "n": "10 runs minus extinct runs",
+   "source": "Fig. 2b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2
+  },
+  {
+   "id": "exp1.motility.c2.5",
+   "value": 0.236,
+   "unit": "probability of moving per time step (mean over non-extinct runs)",
+   "n": "10 runs minus extinct runs",
+   "source": "Fig. 2b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2.5
+  },
+  {
+   "id": "exp1.motility.c3",
+   "value": 0.283,
+   "unit": "probability of moving per time step (mean over non-extinct runs)",
+   "n": "10 runs minus extinct runs",
+   "source": "Fig. 2b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 3
+  },
+  {
+   "id": "exp1.extinct.c2.5",
+   "value": 8,
+   "unit": "runs ending with no cells",
+   "n": "of 10 runs",
+   "source": "Results, Experiment 1",
+   "kind": "stated in the paper's text (exact)",
+   "level": 2.5
+  },
+  {
+   "id": "exp1.extinct.c3",
+   "value": 7,
+   "unit": "runs ending with no cells",
+   "n": "of 10 runs",
+   "source": "Results, Experiment 1",
+   "kind": "stated in the paper's text (exact)",
+   "level": 3
+  },
+  {
+   "id": "exp1.motility_regression_R2",
+   "value": 0.9836,
+   "unit": "R^2 of the linear regression of motility rate on metabolic rate",
+   "n": "not stated (runs or means)",
+   "source": "Results, Experiment 1",
+   "kind": "stated in the paper's text (exact)",
+   "note": "reported with p < 0.001"
+  },
+  {
+   "id": "exp1.n_cells_logistic_R2",
+   "value": 0.9589,
+   "unit": "R^2 of a logistic description of cell number against metabolic rate",
+   "n": "not stated",
+   "source": "Results, Experiment 1",
+   "kind": "stated in the paper's text (exact)"
+  },
+  {
+   "id": "exp2.n_normal.c0.5",
+   "value": 2430,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.5
+  },
+  {
+   "id": "exp2.n_neoplastic.c0.5",
+   "value": 370,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.5
+  },
+  {
+   "id": "exp2.n_normal.c1",
+   "value": 1880,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1
+  },
+  {
+   "id": "exp2.n_neoplastic.c1",
+   "value": 730,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1
+  },
+  {
+   "id": "exp2.n_normal.c1.5",
+   "value": 1750,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1.5
+  },
+  {
+   "id": "exp2.n_neoplastic.c1.5",
+   "value": 570,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1.5
+  },
+  {
+   "id": "exp2.n_normal.c2",
+   "value": 1920,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2
+  },
+  {
+   "id": "exp2.n_neoplastic.c2",
+   "value": 340,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2
+  },
+  {
+   "id": "exp2.n_normal.c2.5",
+   "value": 1770,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2.5
+  },
+  {
+   "id": "exp2.n_neoplastic.c2.5",
+   "value": 340,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2.5
+  },
+  {
+   "id": "exp2.n_normal.c3",
+   "value": 1920,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 3
+  },
+  {
+   "id": "exp2.n_neoplastic.c3",
+   "value": 240,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4a",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 3
+  },
+  {
+   "id": "exp2.motility_normal.c0.5",
+   "value": 0.112,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.5
+  },
+  {
+   "id": "exp2.motility_neoplastic.c0.5",
+   "value": 0.09,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.5
+  },
+  {
+   "id": "exp2.motility_normal.c1",
+   "value": 0.112,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1
+  },
+  {
+   "id": "exp2.motility_neoplastic.c1",
+   "value": 0.11,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1
+  },
+  {
+   "id": "exp2.motility_normal.c1.5",
+   "value": 0.112,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1.5
+  },
+  {
+   "id": "exp2.motility_neoplastic.c1.5",
+   "value": 0.142,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 1.5
+  },
+  {
+   "id": "exp2.motility_normal.c2",
+   "value": 0.112,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2
+  },
+  {
+   "id": "exp2.motility_neoplastic.c2",
+   "value": 0.172,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2
+  },
+  {
+   "id": "exp2.motility_normal.c2.5",
+   "value": 0.112,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2.5
+  },
+  {
+   "id": "exp2.motility_neoplastic.c2.5",
+   "value": 0.213,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 2.5
+  },
+  {
+   "id": "exp2.motility_normal.c3",
+   "value": 0.112,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 3
+  },
+  {
+   "id": "exp2.motility_neoplastic.c3",
+   "value": 0.22,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 4b",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 3
+  },
+  {
+   "id": "exp2.t_neoplastic_above_normal",
+   "value": 4.55,
+   "unit": "one-tailed t, 9 d.f., p < 0.001",
+   "n": "10 runs",
+   "source": "Results, Experiment 2, Effects on motility",
+   "kind": "stated in the paper's text (exact)",
+   "note": "reported for the neoplastic rates above 1; the text does not say whether one test or one per rate"
+  },
+  {
+   "id": "exp2.t_neoplastic_below_normal_c0.5",
+   "value": 22.25,
+   "unit": "one-tailed t, 9 d.f., p < 0.0001",
+   "n": "10 runs",
+   "source": "Results, Experiment 2, Effects on motility",
+   "kind": "stated in the paper's text (exact)"
+  },
+  {
+   "id": "exp2.t_equal_c1",
+   "value": 0.68,
+   "unit": "two-tailed t, 9 d.f., p = 0.51",
+   "n": "10 runs",
+   "source": "Results, Experiment 2, Effects on motility",
+   "kind": "stated in the paper's text (exact)"
+  },
+  {
+   "id": "exp2.F_neoplastic_share",
+   "value": 15,
+   "unit": "F(5, 54), p < 0.0001; share of neoplastic cells highest at rate 1",
+   "n": "60 runs",
+   "source": "Results, Experiment 2, Selection and invasion",
+   "kind": "stated in the paper's text (exact)"
+  },
+  {
+   "id": "exp3.motility_normal.k0",
+   "value": 0.131,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0
+  },
+  {
+   "id": "exp3.motility_neoplastic.k0",
+   "value": 0.183,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0
+  },
+  {
+   "id": "exp3.motility_normal.k0.01",
+   "value": 0.098,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.01
+  },
+  {
+   "id": "exp3.motility_neoplastic.k0.01",
+   "value": 0.14,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.01
+  },
+  {
+   "id": "exp3.motility_normal.k0.02",
+   "value": 0.081,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.02
+  },
+  {
+   "id": "exp3.motility_neoplastic.k0.02",
+   "value": 0.113,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.02
+  },
+  {
+   "id": "exp3.motility_normal.k0.03",
+   "value": 0.068,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.03
+  },
+  {
+   "id": "exp3.motility_neoplastic.k0.03",
+   "value": 0.095,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.03
+  },
+  {
+   "id": "exp3.motility_normal.k0.04",
+   "value": 0.057,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.04
+  },
+  {
+   "id": "exp3.motility_neoplastic.k0.04",
+   "value": 0.08,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.04
+  },
+  {
+   "id": "exp3.motility_normal.k0.05",
+   "value": 0.051,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.05
+  },
+  {
+   "id": "exp3.motility_neoplastic.k0.05",
+   "value": 0.07,
+   "unit": "probability of moving per time step (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (upper panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "level": 0.05
+  },
+  {
+   "id": "exp3.n_normal.k0",
+   "value": 1200,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0
+  },
+  {
+   "id": "exp3.n_neoplastic.k0",
+   "value": 860,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0
+  },
+  {
+   "id": "exp3.n_normal.k0.01",
+   "value": 1250,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.01
+  },
+  {
+   "id": "exp3.n_neoplastic.k0.01",
+   "value": 920,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.01
+  },
+  {
+   "id": "exp3.n_normal.k0.02",
+   "value": 1280,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.02
+  },
+  {
+   "id": "exp3.n_neoplastic.k0.02",
+   "value": 880,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.02
+  },
+  {
+   "id": "exp3.n_normal.k0.03",
+   "value": 1260,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.03
+  },
+  {
+   "id": "exp3.n_neoplastic.k0.03",
+   "value": 900,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.03
+  },
+  {
+   "id": "exp3.n_normal.k0.04",
+   "value": 1100,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.04
+  },
+  {
+   "id": "exp3.n_neoplastic.k0.04",
+   "value": 990,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.04
+  },
+  {
+   "id": "exp3.n_normal.k0.05",
+   "value": 1060,
+   "unit": "normal cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.05
+  },
+  {
+   "id": "exp3.n_neoplastic.k0.05",
+   "value": 1030,
+   "unit": "neoplastic cells (mean over runs)",
+   "n": "10 runs",
+   "source": "Fig. 6 (lower panel)",
+   "kind": "read off the published figure image by eye (builder, 2026-12-05); reading error a few per cent of the axis range",
+   "note": "feeds no criterion",
+   "level": 0.05
+  }
+ ]
+}
