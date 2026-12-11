@@ -18,7 +18,8 @@ def kcDen (Du Dv : Int) : Int := 2 * Du * Dv
 theorem kc_den_positive (Du Dv : Int) (hDu : 0 < Du) (hDv : 0 < Dv) :
     0 < kcDen Du Dv := by
   dsimp [kcDen]
-  exact Int.mul_pos (by decide) (Int.mul_pos hDu hDv)
+  have h2 : (0 : Int) < 2 := by decide
+  exact Int.mul_pos (Int.mul_pos h2 hDu) hDv
 
 /-- Diffusion ratio 7.2 = 72/10 lies strictly above the Schnakenberg onset ratio
     6.724 = 6724/1000 for (a, b) = (0.04, 0.96). Cross-multiplication avoids rationals. -/
