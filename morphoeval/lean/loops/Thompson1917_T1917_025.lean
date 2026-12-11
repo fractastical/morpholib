@@ -23,10 +23,16 @@ def chordal_defect (x1 y1 z1 x2 y2 z2 : Int) : Int :=
   sqnorm3 1 0 0 - dot3 x1 y1 z1 x2 y2 z2
 
 /-- On the equator, opposite points have dot product `-1`, defect `2`. -/
-theorem equator_antipodal_defect (x y : Int) :
+theorem equator_antipodal_defect (x y : Int) (h : x * x + y * y = 1) :
     chordal_defect x y 0 (-x) (-y) 0 = 2 := by
   dsimp [chordal_defect, sqnorm3, dot3]
-  ring
+  have hx : x * -x = -(x * x) := Int.mul_neg x x
+  have hy : y * -y = -(y * y) := Int.mul_neg y y
+  rw [hx, hy]
+  have hsum : -(x * x) + -(y * y) = -(x * x + y * y) := by
+    rw [Int.neg_add]
+  rw [hsum, h]
+  decide
 
 /-- Equal partition: `n` identical edge defects along the equator from rotations by 2π/n
     collapse to the same chordal defect when endpoints are equally spaced (modelled by
@@ -45,7 +51,7 @@ theorem sqnorm_diff_expand (x1 y1 z1 x2 y2 z2 : Int) :
     sqnorm3 (x1 - x2) (y1 - y2) (z1 - z2) =
       sqnorm3 x1 y1 z1 + sqnorm3 x2 y2 z2 - 2 * dot3 x1 y1 z1 x2 y2 z2 := by
   dsimp [sqnorm3, dot3]
-  ring
+  grind
 
 /-- If `p`, `q` are unit vectors (`sqnorm3 p = 1`) then `sqnorm3 (p - q) = 2 - 2*(p·q)`. -/
 theorem unit_chord_sq (x y z a b c : Int)
@@ -77,6 +83,8 @@ def edge_count_model (f : Nat) : Nat :=
 theorem edge_count_monotone (f g : Nat) (hf : f ≤ g) :
     edge_count_model f ≤ edge_count_model g := by
   dsimp [edge_count_model]
-  exact Nat.mul_le_mul_left 30 (Nat.mul_le_mul hf hf)
+  have hsq : f * f ≤ g * g := Nat.mul_le_mul hf hf
+  have h30 : 30 * (f * f) ≤ 30 * (g * g) := Nat.mul_le_mul_left 30 hsq
+  simpa [Nat.mul_assoc] using h30
 
 end MathOfBiology.Loop_220
