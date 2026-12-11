@@ -33,7 +33,7 @@ theorem schnakenberg_margin_at_delta_42 :
 
 /-- Equal diffusion (δ = 1) fails the sign condition 4δ − 5 > 0. -/
 theorem equal_diffusion_margin_fails :
-    4 * 1 - 5 < 0 := by
+    ((4 : Int) * 1 - 5) < 0 := by
   decide
 
 /-- Egg length is the successor scale: more than 100 wavelengths fit along it. -/
