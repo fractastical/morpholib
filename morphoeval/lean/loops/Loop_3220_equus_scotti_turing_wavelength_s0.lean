@@ -40,10 +40,10 @@ theorem chronospecies_wavelength_order :
 /-- A 1314.4 µm patch (1314400 nm) holds eight 164.3 µm follicular wavelengths,
     and eight is closer than seven or nine. -/
 theorem eight_follicular_modes_on_the_scotti_patch :
-    (8 * 164300 - 1314400) * (8 * 164300 - 1314400)
-      < (7 * 164300 - 1314400) * (7 * 164300 - 1314400) ∧
-    (8 * 164300 - 1314400) * (8 * 164300 - 1314400)
-      < (9 * 164300 - 1314400) * (9 * 164300 - 1314400) := by
+    ((8 : Int) * 164300 - 1314400) * ((8 : Int) * 164300 - 1314400)
+      < ((7 : Int) * 164300 - 1314400) * ((7 : Int) * 164300 - 1314400) ∧
+    ((8 : Int) * 164300 - 1314400) * ((8 : Int) * 164300 - 1314400)
+      < ((9 : Int) * 164300 - 1314400) * ((9 : Int) * 164300 - 1314400) := by
   decide
 
 end MathOfBiology.Loop_3220
