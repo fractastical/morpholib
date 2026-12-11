@@ -42,8 +42,8 @@ theorem detail_ratio_buffered_against_ananassae :
 /-- Discriminant of the fu = 4/5 Jacobian, cleared by 25.
     At r = 10 the Turing bracket is positive; at equal diffusion r = 1 it is negative. -/
 theorem turing_discriminant_survives_at_r10_and_fails_at_equal_diffusion :
-    ((4 * 10 - 5) ^ 2 - 100 * 10 > 0)
-      ∧ ((4 * 1 - 5) ^ 2 - 100 * 1 < 0) := by
+    (((4 : Int) * 10 - 5) ^ 2 - 100 * 10 > 0)
+      ∧ (((4 : Int) * 1 - 5) ^ 2 - 100 * 1 < 0) := by
   decide
 
 end MathOfBiology.Loop_3175
