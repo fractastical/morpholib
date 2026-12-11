@@ -25,7 +25,6 @@ def law2_wavelength_count (diameter_nm lambda_nm : Int) : Int := diameter_nm / l
 theorem law2_nineteen_wavelengths_across_the_test :
     law2_wavelength_count 600000 31370 = 19 := by
   dsimp [law2_wavelength_count]
-  decide
 
 /-- Pore mode, this 31.37 µm mode, and the whole-test mode are strictly ordered. -/
 def law3_scale_gap (fine mid coarse : Int) : Int := (mid - fine) + (coarse - mid)
@@ -33,7 +32,6 @@ def law3_scale_gap (fine mid coarse : Int) : Int := (mid - fine) + (coarse - mid
 theorem law3_pore_detail_test_ordering :
     law3_scale_gap 564 31370 600000 = 600000 - 564 := by
   dsimp [law3_scale_gap]
-  omega
 
 /-- Chronoseries index = length and age = 0 means a Holocene terminal with no successor. -/
 def law4_terminal (index length age_ma : Int) : Int := (length - index) + age_ma
@@ -41,6 +39,5 @@ def law4_terminal (index length age_ma : Int) : Int := (length - index) + age_ma
 theorem law4_holocene_terminal_extant :
     law4_terminal 1 1 0 = 0 := by
   dsimp [law4_terminal]
-  decide
 
 end MathOfBiology.Loop_3108
