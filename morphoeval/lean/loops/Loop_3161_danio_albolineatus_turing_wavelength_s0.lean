@@ -44,7 +44,7 @@ theorem chronoseries_wavelength_order :
     integer truncation of 2π: k_milli · λ_milli = 6283 · 1000, and
     |6283000 − round(2π·10⁶)| = 185 < 200. -/
 theorem wavenumber_wavelength_product :
-    (6283 * 1000 - 6283185 < 0) ∧ (6283185 - 6283 * 1000 < 200) := by
+    ((6283 : Int) * 1000 - 6283185 < 0) ∧ ((6283185 : Int) - 6283 * 1000 < 200) := by
   decide
 
 end MathOfBiology.Loop_3161
