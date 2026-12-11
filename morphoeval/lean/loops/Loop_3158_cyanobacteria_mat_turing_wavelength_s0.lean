@@ -26,7 +26,6 @@ def law2_domain (nWaves lamHundredths : Int) : Int := nWaves * lamHundredths
 theorem law2_eight_wavelengths :
     law2_domain 8 6419 = 51352 := by
   dsimp [law2_domain]
-  decide
 
 /-- Law 3. Inhibitor diffusion exceeds activator diffusion.
     The gap ratio − 1 is positive for the slot ratio 16 and would vanish
