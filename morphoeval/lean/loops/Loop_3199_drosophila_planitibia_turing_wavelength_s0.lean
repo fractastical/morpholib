@@ -17,7 +17,7 @@ def lambdaPersimilisNm : Int := 117000
 def lambdaPseudoobscuraNm : Int := 114000
 
 /-- Schnakenberg trace-diffusion coefficient d·f_u + g_v, with inputs in tenths. -/
-def traceDiffusion (d fu gv : Int) : Int := d * fu + gv
+def traceDiffusion (d fu gv : Int) : Int := d * fu + 10 * gv
 
 theorem detail_finer_than_persimilis :
     lambdaDetailNm < lambdaPersimilisNm := by
