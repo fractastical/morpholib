@@ -311,7 +311,7 @@ def render_quantifying_emergence_figure(
     )
     fig.text(
         0.5, 0.922,
-        "Exact Markov-Chain TPM Analysis Across S₃..S₆ (N = 6..720 Permutations): Coxeter Inversion Potential I(v) Has Positive Causal Emergence (ΔCP > 0, det = 1.00),\n"
+        "Exact TPMs of a Random-Sequential Bubble-Rule Model on S₃..S₆ (N = 6..720 Permutations): Coxeter Inversion Potential I(v) Has Positive Causal Emergence (ΔCP > 0, det = 1.00),\n"
         "Whereas Adjacent Monotonicity Error E(v) Has Negative Causal Emergence (ΔCP < 0) · Plus the Intra-Plateau Duplicate-Key Scaling Law",
         color="#94a3b8", fontsize=9.1, ha="center",
     )
@@ -408,7 +408,7 @@ def render_quantifying_emergence_figure(
     ax_d = fig.add_subplot(gs[1, 0], facecolor="#0f172a")
     s6 = sn_res[6]
     pa = s6["path_apportioning_telescoping"]
-    scales_lbl = ["Micro $\\pi^{(0)}$\n$S_6$ ($720$ states)", "Meso $\\pi^{(1)}$\n$(I, \\mathrm{head})$ ($31$ states)", "Macro $\\pi^{(2)}$\n$I(v)$ ($16$ states)", "Observer $E(v)$\nAdj. Error ($6$ states)"]
+    scales_lbl = ["Micro $\\pi^{(0)}$\n$S_6$ ($720$ states)", "Meso $\\pi^{(1)}$\n$(I, \\mathrm{head})$ ($" + str(sn_res[6]['meso_swap']['n_states']) + "$ states)", "Macro $\\pi^{(2)}$\n$I(v)$ ($16$ states)", "Observer $E(v)$\nAdj. Error ($6$ states)"]
     det_vals = [s6["micro_swap"]["determinism"], s6["meso_swap"]["determinism"], s6["macro_I_swap"]["determinism"], s6["macro_E_swap"]["determinism"]]
     cp_vals = [s6["micro_swap"]["cp_eff"], s6["meso_swap"]["cp_eff"], s6["macro_I_swap"]["cp_eff"], s6["macro_E_swap"]["cp_eff"]]
 
@@ -447,35 +447,35 @@ def render_quantifying_emergence_figure(
             "N = 64 microstates\ndet = 1.000, CP = 0.406",
             "M = 8 macrostates\ndet = 1.000, CP = 1.000",
             "EI_m = 2.43b → EI_M = 3.00b\nΔEI = +0.566 bits",
-            "ΔCP = +0.594 (VERIFIED)\nRemoves micro-degeneracy",
+            "ΔCP = +0.594 (recomputed)\nRemoves micro-degeneracy",
         ],
         [
             "Hoel & Levin (2020) Fig. 3\n5-Gene Mammalian Cardiac GRN",
             "N = 32 gene states\ndet = 1.000, CP = 0.558",
             "M = 18 macrostates (Foxc1_2)\ndet = 1.000, CP = 0.697",
             "EI_m = 2.79b → EI_M = 2.91b\nΔEI = +0.117 bits",
-            "ΔCP = +0.139 (VERIFIED)\nLean 4 Theorem 4 proved",
+            "ΔCP = +0.139 (recomputed)\nmatches published value",
         ],
         [
             "Hoel (2026) Patterns Fig. 4A\n8-State 2-Block Equivalence",
             "N = 8 microstates\ndet = 0.333, CP = 0.333",
             "M = 2 block macrostates\ndet = 1.000, CP = 1.000",
             "EI_m = 1.00b → EI_M = 1.00b\nΔEI = 0.000 (CE 1.0 blind!)",
-            "ΔCP = +0.667 (VERIFIED)\nCE 2.0 solves size penalty",
+            "ΔCP = +0.667 (recomputed)\nCE 2.0 avoids size penalty",
         ],
         [
             "Sorting Morphogenesis S_5 → I(v)\nCoxeter Pairwise Inversions",
             f"N = 120 permutations\ndet = {sn_res[5]['micro_swap']['determinism']:.3f}, CP = {sn_res[5]['micro_swap']['cp_eff']:.3f}",
             f"M = 11 inversion levels I(v)\ndet = {sn_res[5]['macro_I_swap']['determinism']:.3f}, CP = {sn_res[5]['macro_I_swap']['cp_eff']:.3f}",
             f"ΔI_eff = {sn_res[5]['ce1_delta_I_eff_bits']:+.2f}b, ΔI_size = {sn_res[5]['ce1_delta_I_size_bits']:+.2f}b\nΔEI = {sn_res[5]['ce1_delta_EI_I_bits']:+.2f} bits",
-            f"ΔCP = {sn_res[5]['ce2_delta_cp_I_swap']:+.4f} (raw {sn_res[5]['ce2_delta_cp_I_raw']:+.3f})\nGENUINE CAUSAL EMERGENCE",
+            f"ΔCP = {sn_res[5]['ce2_delta_cp_I_swap']:+.4f} (raw {sn_res[5]['ce2_delta_cp_I_raw']:+.3f})\nPositive ΔCP (modelled chain)",
         ],
         [
             "Sorting Morphogenesis S_6 → I(v)\nCoxeter Pairwise Inversions",
             f"N = 720 permutations\ndet = {sn_res[6]['micro_swap']['determinism']:.3f}, CP = {sn_res[6]['micro_swap']['cp_eff']:.3f}",
             f"M = 16 inversion levels I(v)\ndet = {sn_res[6]['macro_I_swap']['determinism']:.3f}, CP = {sn_res[6]['macro_I_swap']['cp_eff']:.3f}",
             f"ΔI_eff = {sn_res[6]['ce1_delta_I_eff_bits']:+.2f}b, ΔI_size = {sn_res[6]['ce1_delta_I_size_bits']:+.2f}b\nΔEI = {sn_res[6]['ce1_delta_EI_I_bits']:+.2f} bits",
-            f"ΔCP = {sn_res[6]['ce2_delta_cp_I_swap']:+.4f} (raw {sn_res[6]['ce2_delta_cp_I_raw']:+.3f})\n100% Deterministic Macro-Law",
+            f"ΔCP = {sn_res[6]['ce2_delta_cp_I_swap']:+.4f} (raw {sn_res[6]['ce2_delta_cp_I_raw']:+.3f})\ndet = 1 (ΔI = -1 per swap)",
         ],
         [
             "Sorting Morphogenesis S_6 → E(v)\nAdjacent Monotonicity Error",
