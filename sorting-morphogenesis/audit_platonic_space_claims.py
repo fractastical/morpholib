@@ -437,14 +437,14 @@ def render_platonic_claims_audit_figure(
 
     ax_b.plot(steps_x, mono_tr, color="#38bdf8", lw=2.0, label=f"Adjacent Monotonicity Error $E(v)$ ({ab2['mono_error_uphill_steps']} uphill ticks, DG={ab2['dg_score']:.2f})")
     ax_b2 = ax_b.twinx()
-    ax_b2.plot(steps_x, lyap_tr, color="#facc15", lw=2.4, ls="--", label=f"Global Pairwise Inversions $I(v)$ ({ab2['lyapunov_inversion_uphill_steps']} uphill steps: strictly $\\Delta I = -1$/swap!)")
+    ax_b2.plot(steps_x, lyap_tr, color="#facc15", lw=2.4, ls="--", label=f"Global Pairwise Inversions $I(v)$ ({ab2['lyapunov_inversion_uphill_steps']} uphill steps; $\\Delta I = -1$ per adjacent swap)")
 
     ax_b.set_xlabel("Swap Step $t$ (Bubble Sort with Immovable Barrier at $i=20$)", color="#cbd5e1", fontsize=8.8)
     ax_b.set_ylabel("Adjacent Monotonicity Error $E(v)$", color="#38bdf8", fontsize=8.8)
     ax_b2.set_ylabel("Total Pairwise Inversions $I(v)$ (Lyapunov Potential)", color="#facc15", fontsize=8.8)
     ax_b.set_title(
         f"B. Audit of Claim 2: Uphill $E(v)$ vs. Strictly Downhill $I(v)$\n"
-        f"(Cells Crossing Barrier = {ab2['cells_crossing_immovable_barrier']}; Every Swap Decreases $I(v)$ by $-1$)",
+        f"(Immovable-Barrier Variant, Not the Public Upstream Rule; Values Crossing = {ab2['cells_crossing_immovable_barrier']})",
         color="#38bdf8", fontsize=9.8, fontweight="bold",
     )
     ax_b.tick_params(colors="#38bdf8", labelsize=8)
@@ -459,16 +459,18 @@ def render_platonic_claims_audit_figure(
     # -------------------------------------------------------------------------
     ax_c = fig.add_subplot(gs[0, 2], facecolor="#0f172a")
     pct = np.asarray(ab3["grid_pct"])
-    ax_c.plot(pct, ab3["unique_bs_curve"], color="#38bdf8", lw=2.3, label=f"Unique Values B+S (Fig. 8A: Kinematic Wave Peak={ab3['unique_bs_peak']:.2f} → {ab3['unique_bs_final']:.2f})")
+    ax_c.plot(pct, ab3["unique_bs_curve"], color="#38bdf8", lw=2.3, label=f"Unique Values B+S (Fig. 8A: Peak={ab3['unique_bs_peak']:.2f} → {ab3['unique_bs_final']:.2f})")
     ax_c.plot(pct, ab3["duplicate_strict_curve"], color="#4ade80", lw=2.3, label=f"Duplicate Values B+S (`<` No Equal-Key Swaps: stays at {ab3['duplicate_strict_final']:.2f})")
     ax_c.plot(pct, ab3["duplicate_unstable_stop_at_sorted_curve"], color="#f59e0b", lw=2.0, ls="-.", label=f"Duplicate Values B+S (`<=` at First Sorted: {ab3['duplicate_unstable_stop_at_sorted_final']:.2f})")
     ax_c.plot(pct, ab3["duplicate_unstable_ties_curve"], color="#ef4444", lw=2.0, ls="--", label=f"Duplicate Values B+S (`<=` + Post-Sort Mixing: {ab3['duplicate_unstable_final']:.2f})")
-    ax_c.plot(pct, ab3["identical_dynamics_null_curve"], color="#94a3b8", lw=1.6, ls=":", label=f"Null Control (Two Labels Running Same Bubble Rule: {ab3['identical_dynamics_null_peak']:.2f})")
+    ax_c.plot(pct, ab3["identical_dynamics_null_curve"], color="#94a3b8", lw=1.6, ls=":", label=f"Null Control (Two Labels Running Same Bubble Rule: Peak {ab3['identical_dynamics_null_peak']:.2f})")
+    ax_c.axhline(39 / 80, color="#e2e8f0", ls="-", lw=0.9, alpha=0.6)
+    ax_c.text(99, 39 / 80 - 0.012, "chance 39/80 = 0.4875", color="#e2e8f0", fontsize=6.5, ha="right")
     ax_c.set_xlim(0, 100)
     ax_c.set_ylim(0.44, 0.76)
     ax_c.set_xlabel("Sorting Progress (%)", color="#cbd5e1", fontsize=9.0)
     ax_c.set_ylabel("Algotype Aggregation $A(t)$", color="#cbd5e1", fontsize=9.0)
-    ax_c.set_title("C. Audit of Claim 3: Why Algotypes Cluster Without Sensing", color="#4ade80", fontsize=10.2, fontweight="bold")
+    ax_c.set_title("C. Audit of Claim 3: Algotype Aggregation in Our Port", color="#4ade80", fontsize=10.2, fontweight="bold")
     ax_c.tick_params(colors="#94a3b8", labelsize=8)
     ax_c.grid(alpha=0.2, color="#334155")
     ax_c.legend(loc="upper left", fontsize=6.5, facecolor="#0b1325", edgecolor="#334155", labelcolor="#f8fafc")
@@ -479,7 +481,7 @@ def render_platonic_claims_audit_figure(
     ax_d = fig.add_subplot(gs[1, :], facecolor="#0f172a")
     ax_d.axis("off")
     ax_d.set_title(
-        "D. Claim-by-Claim Scientific Verdict: What Is Justified vs. Overclaimed When Levin (2025/2026) Cites Zhang, Goldstein & Levin (2025)",
+        "D. Claim-by-Claim Summary: What Our Port and Ablations Show About the Claims Levin (2025/2026) Draws from Zhang, Goldstein & Levin (2025)",
         color="#facc15", fontsize=11.0, fontweight="bold",
     )
 
@@ -494,27 +496,27 @@ def render_platonic_claims_audit_figure(
         ],
         [
             "1. 'No code was added to check if a swap failed\nor to handle broken/frozen cells' (Sec. 6.3)",
-            "Bubble has no defect handler; Selection advances\n`target` past FREEZE; InsertionSortCell.py (L74–76)\nexplicitly resets `if status == FREEZE: prev = -1`.",
+            "Bubble has no frozen-specific branch beyond its swap\ngate; Selection advances `target` past FREEZE;\nInsertionSortCell.py (L74–76) resets `prev = -1`.",
             f"Without L74–76's explicit `prev = -1` defect-aware reset,\na single high-valued frozen cell permanently halts all\ndownstream Insertion cells (`err` jumps from {err_w:.1f} → {err_wo:.1f} at f=3).",
-            "PARTIALLY REFUTED\n(True for Bubble; Insertion\n& Selection branch on FREEZE)",
+            "NEEDS QUALIFYING\n(Insertion & Selection\nbranch on FREEZE)",
         ],
         [
             "2. 'Delayed Gratification: algorithm temporarily\nde-sorts the array to go around a barrier,\nunlike gradient-following magnets' (Fig. 14A–B)",
             f"Adjacent monotonicity error E(v) ticks up (+1)\n{ab2['mono_error_uphill_steps']} times (DG={ab2['dg_score']:.2f} at f=1; DG={ab2['intact_f0_mean_dg']:.2f} at f=0);\nSelection achieves err ≈ f across barriers.",
-            f"• Bubble/Insertion NEVER go around an immovable defect\n  (0 cross-barrier swaps; per-swap invariant in Lean Thm 1).\n• Global pairwise inversions I(v) strictly decrease on EVERY\n  same-direction swap (Bubble ΔI = -1, Selection ΔI ∈ [{ab2['selection_delta_I_range'][0]}, -1], 0 uphill!).\n• E(v) is a coarse 1D projection that ticks up even at f=0 (DG={ab2['intact_f0_mean_dg']:.2f}).",
-            "METAPHOR OVERSTATED\n(Strict monotone Lyapunov\ndescent on I(v) with 0 uphill\nsteps & 0 barrier detours)",
+            f"• With IMMOVABLE defects (our port), Bubble/Insertion never move a\n  value across one. The public upstream code lets active cells swap\n  with frozen ones, so this does not describe the published rule.\n• I(v) never rose in these runs (Bubble ΔI = -1 per adjacent swap,\n  Selection ΔI ∈ [{ab2['selection_delta_I_range'][0]}, -1]).\n• E(v) counts adjacent descents; it ticks up even at f=0 (DG={ab2['intact_f0_mean_dg']:.2f}).",
+            "METAPHOR OVERSTATED\n(E(v) rises while I(v) falls;\nbarrier result holds for the\nimmovable variant only)",
         ],
         [
             "3. 'Chimeric algotype clustering side-quest\nwithout any code checking neighbor algotypes'\n(Sec. 6.3 & Fig. 14C)",
-            f"Unique values: aggregation rises 0.50 → {ab3['unique_bs_peak']:.2f}\nthen returns to {ab3['unique_bs_final']:.2f} (Fig. 8A).\nDuplicate values: stays at {ab3['duplicate_strict_final']:.2f} (Fig. 8D).",
-            f"• Code NEVER reads `neighbor.algotype` (100% verified).\n• Unique values (Fig. 8A) IS a genuine kinematic phase-separation\n  wave (Selection target-pointer advection vs Bubble diffusion),\n  NOT duplicate-key stability (impossible when all n keys are unique).\n• Duplicate values (Fig. 8D) freeze at {ab3['duplicate_strict_final']:.2f} under `<` vs {ab3['duplicate_unstable_stop_at_sorted_final']:.2f}/{ab3['duplicate_unstable_final']:.2f} under `<=`.",
-            "EMPIRICALLY JUSTIFIED\n(Genuine kinematic differential-\nmotility segregation without\nhomophilic adhesion code)",
+            f"Unique values: aggregation peaks at {ab3['unique_bs_peak']:.2f}\n(same-rule null peak {ab3['identical_dynamics_null_peak']:.2f}), ends at {ab3['unique_bs_final']:.2f}.\nDuplicate values: stays at {ab3['duplicate_strict_final']:.2f} (chance 0.4875).",
+            f"• No cell reads its neighbour's algotype.\n• Movement depends on algotype (Selection jumps, Bubble steps);\n  Zhang et al. already proposed this speed (efficiency) account.\n  Stability of equal keys cannot act when all keys are unique.\n• Duplicate values stay at {ab3['duplicate_strict_final']:.2f} under `<` vs {ab3['duplicate_unstable_stop_at_sorted_final']:.2f}/{ab3['duplicate_unstable_final']:.2f} under `<=`.",
+            "EMPIRICALLY JUSTIFIED\n(Clustering is real; it arises\nfrom type-dependent movement,\nnot neighbour sensing)",
         ],
         [
             "4. 'Patterns ingress from a non-physical Platonic\nspace; algorithms do side-quests beyond what the\nalgorithm produces' (Sec. 4.2, 5.1, 6.3)",
             "Decentralized local rules yield global order,\nclustering waves, and robustness without\ntop-down controller code.",
-            "• Weak Structural Platonism ('Mathematical Free Lunch'):\n  JUSTIFIED — the symmetric group S_n Coxeter graph, Lyapunov\n  potentials, and transport-rate PDEs give 'more out than put in'.\n• Strong Dualist Ingress ('not produced by the medium/algorithm'):\n  NOT REQUIRED — in the simulations audited here, the DG excursions\n  and clustering are generated by the implemented local rules\n  (the scheduler adds randomness; no extra cause was needed).",
-            "WEAK PLATONISM: JUSTIFIED\nSTRONG DUALISM: UNNEEDED\n(Fully explained by S_n Coxeter\ngraph & kinematic transport)",
+            "• Mathematical structure (inversion count, movement-speed\n  differences) accounts for order the rules never list as goals.\n• In the simulations audited here, the DG excursions and the\n  clustering are generated by the implemented local rules; no\n  further cause was needed. This does not by itself settle the\n  metaphysical status of mathematical patterns.",
+            "WEAK PLATONISM: SUPPORTED\nSTRONG DUALISM: NOT NEEDED\nHERE (no added cause earned\npredictive credit)",
         ],
     ]
 

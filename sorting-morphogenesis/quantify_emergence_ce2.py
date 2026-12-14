@@ -377,12 +377,12 @@ def render_quantifying_emergence_figure(
     s_left = np.asarray(mult_res["selection_in_left_half_pct"])
 
     ax_c.errorbar(cx, means, yerr=sems, fmt="o-", color="#4ade80", lw=2.4, capsize=3, label="Simulated Final Algotype Aggregation $A_{\\mathrm{final}}(C)$")
-    ax_c.plot(cx, preds, "s--", color="#facc15", lw=2.0, label="Analytic Intra-Plateau `S..S|B..B` Domain-Wall Law")
-    ax_c.axhline(0.50, color="#94a3b8", ls=":", lw=1.3, label="Random Baseline ($0.50$: Predicted by 'Sort Stability')")
+    ax_c.plot(cx, preds, "s--", color="#facc15", lw=2.0, label="Domain-Wall Curve (2 Constants Fitted to These Results)")
+    ax_c.axhline(39 / 80, color="#94a3b8", ls=":", lw=1.3, label="Chance for Type-Blind Movement ($39/80 = 0.4875$)")
     # Annotate the C=2 anti-clustering dip!
     ax_c.annotate(
-        f"$C=2$ (`SB|SB`)\nAnti-Clustering!\n$A={means[1]:.3f} < 0.50$",
-        xy=(1, means[1]), xytext=(0.4, 0.38),
+        f"$C=2$: $A={means[1]:.3f} \\pm {sems[1]:.3f}$\nwithin 1 SEM of chance\n(not resolved in our port)",
+        xy=(1, means[1]), xytext=(-0.2, 0.66),
         color="#f87171", fontsize=7.5, fontweight="bold",
         arrowprops=dict(arrowstyle="->", color="#f87171", lw=1.2),
     )
@@ -394,13 +394,13 @@ def render_quantifying_emergence_figure(
     )
     ax_c.set_xticks(cx)
     ax_c.set_xticklabels([f"$C={c}$" for c in cs], color="#e2e8f0", fontsize=8.0)
-    ax_c.set_ylim(0.35, 0.78)
+    ax_c.set_ylim(0.30, 0.78)
     ax_c.set_xlabel("Duplicate Copies per Key $C = n / K$ ($n=80$)", color="#cbd5e1", fontsize=8.8)
     ax_c.set_ylabel("Final Algotype Aggregation $A_{\\mathrm{final}}$", color="#cbd5e1", fontsize=8.8)
-    ax_c.set_title("C. Proof Against 'Bubble-Sort Stability': $C=2$ Anti-Clusters!", color="#38bdf8", fontsize=10.0, fontweight="bold")
+    ax_c.set_title("C. Final Aggregation vs. Copies per Key (B+S, $n=80$)", color="#38bdf8", fontsize=10.0, fontweight="bold")
     ax_c.tick_params(colors="#94a3b8", labelsize=8)
     ax_c.grid(alpha=0.2, color="#334155")
-    ax_c.legend(loc="lower right", fontsize=6.7, facecolor="#0b1325", edgecolor="#334155", labelcolor="#f8fafc")
+    ax_c.legend(loc="lower right", bbox_to_anchor=(1.0, 0.0), fontsize=6.7, facecolor="#0b1325", edgecolor="#334155", labelcolor="#f8fafc")
 
     # -------------------------------------------------------------------------
     # Panel D: CE 2.0 Path Apportioning Along Micro (S_6) -> Meso -> Macro (I(v))
