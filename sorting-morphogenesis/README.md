@@ -73,12 +73,12 @@ Generates 7 multi-panel figures in `sorting-morphogenesis/figures/`:
 | **§4.2 Fig. 5B** (Movable frozen `f=1..3`) | Cell-view Insertion error | `~1.0, ~2.0, ~3.0` (matches Trad) | `0.95, 1.80, 2.80` (matches Trad) | Replicated |
 | **§4.2 Fig. 5B** (Movable frozen `f=1..3`) | Selection (Trad vs. Cell) | Trad `0.4–1.4` vs. Cell `~1.0, ~2.0, ~3.0` | Trad `0.45, 0.80, 1.40` vs. Cell `1.00, 1.95, 3.00` | Replicated |
 | **§4.2 Fig. 5C** (Immovable frozen `f=1..3`) | Cell-view Selection vs. Bubble & Insertion | Selection (`~1, ~2, ~3`) beats B & I (`~2, ~4, ~5.5`) | Selection `1.00, 1.95, 2.95` vs. B & I `1.80, 3.75, 5.10` | Replicated |
-| **§4.3 Fig. 7A** (Delayed Gratification) | Cell-view Bubble (`f = 0..3`) | Increases with `f` (`0.24 → 0.37`; Trad `< 0.25`) | Increases with `f` (`0.38 → 0.41 → 0.49 → 0.51`; Trad `0.08 → 0.23`) | Replicated |
+| **§4.3 Fig. 7A** (Delayed Gratification) | Cell-view Bubble (`f = 0..3`) | Increases with `f` (`0.24 → 0.37`; Trad `< 0.25`) | Increases with `f` (`0.38 → 0.41 → 0.49 → 0.51`; Trad `0.08 → 0.23`) | Trend replicated; magnitude **not** (`f = 3`: `0.51` vs. `0.37`) |
 | **§4.3 Fig. 7B** (Delayed Gratification) | Cell-view Insertion (`f = 0..3`) | `1.10 → 1.13 → 1.15 → 1.19` (matches Trad) | `1.08 → 1.16 → 1.13 → 1.13` (matches Trad) | Replicated |
 | **§4.3 Fig. 7C** (Delayed Gratification) | Selection (Trad vs. Cell) | Trad higher than Cell by `~2.77` | Trad `~6.27` vs. Cell `~3.38` ($\Delta = 2.89$) | Replicated |
 | **§4.4 Fig. 8A** (Unique-value aggregation) | `B+S`, `I+S`, `B+I`, `B+S+I` | Peaks at `0.64–0.65` (`0.58–0.62` for 3-type), relaxes to `0.50` (`0.33`) | Curve peaks `0.635, 0.640, 0.623` (run max `0.68–0.70`), relaxes to `0.506` (`0.321`) | Replicated |
 | **§4.4 Fig. 8D–E** (Duplicate-value `1..10`) | `B+S` and `I+S` final aggregation | Stays elevated at **`0.65–0.71`** at 100% progress | `B+S` final = **`0.698`**, `I+S` final = **`0.661`** (`B+I` = `0.479`) | Replicated |
-| **§4.4 Figs. 9–10** (Opposite directions) | `B(dec)+S(inc)`, `B(inc)+I(dec)`, `I(inc)+S(dec)` | `42.5%`, `73.73%`, `38.31%` (**B > S > I**) | `47.3%`, `75.6%`, `40.6%` (**B > S > I**; final agg `0.947, 0.663, 0.683`) | Replicated |
+| **§4.4 Figs. 9–10** (Opposite directions) | `B(dec)+S(inc)`, `B(inc)+I(dec)`, `I(inc)+S(dec)` | `42.5%`, `73.73%`, `38.31%` (**B > S > I**) | `47.3%`, `75.6%`, `40.6%` (**B > S > I**; final agg `0.947, 0.663, 0.683`) | Ordering replicated; `B(dec)+S(inc)` differs by ~11% (`47.3%` vs. `42.5%`) |
 
 ---
 

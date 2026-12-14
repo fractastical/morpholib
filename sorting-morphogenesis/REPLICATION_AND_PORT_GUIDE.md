@@ -8,12 +8,12 @@ This document explains **where and how every mechanism, metric, and figure** of:
 > [doi:10.1177/10597123241269740](https://doi.org/10.1177/10597123241269740) · [arXiv:2401.05375](https://arxiv.org/abs/2401.05375)
 > Authors' Upstream Code: [`Zhangtaining/cell_research`](https://github.com/Zhangtaining/cell_research) at pinned commit [`1fd2bd5921c1f6b423a71f691d5189106a8a1020`](https://github.com/Zhangtaining/cell_research/tree/1fd2bd5921c1f6b423a71f691d5189106a8a1020)
 
-was duplicated and independently verified across **four languages**:
+was ported to **three languages** (C++20, Node.js, Python 3), with a small set of supporting **Lean 4 lemmas**:
 
 1. **C++20 (`clang++ -std=c++20 -O3`):** [`sorting-morphogenesis/cpp/zhang_sorting_morphogenesis.cpp`](./cpp/zhang_sorting_morphogenesis.cpp)
 2. **JavaScript / Node.js (ES Module):** [`sorting-morphogenesis/js/zhang_sorting_morphogenesis.mjs`](./js/zhang_sorting_morphogenesis.mjs)
 3. **Python 3:** [`sorting-morphogenesis/sorting_morphogenesis.py`](./sorting_morphogenesis.py) & [`sorting-morphogenesis/validate_kymograph_and_paper.py`](./validate_kymograph_and_paper.py)
-4. **Lean 4 Formal Verification (`0 sorry`):** [`morphoeval/lean/loops/Loop_zhang_sorting_morphogenesis.lean`](../morphoeval/lean/loops/Loop_zhang_sorting_morphogenesis.lean)
+4. **Lean 4 lemmas (`0 sorry`; single-swap and 3-element-window lemmas plus fixed-input and arithmetic checks — they do not formalize the simulator or any ensemble statistic):** [`morphoeval/lean/loops/Loop_zhang_sorting_morphogenesis.lean`](../morphoeval/lean/loops/Loop_zhang_sorting_morphogenesis.lean)
 
 ![Multi-Language Port Verification & Upstream Code Traceability](../docs/media/zhang_multilang_port_verification.png)
 
@@ -21,7 +21,7 @@ was duplicated and independently verified across **four languages**:
 
 ## 1. One-Command Cross-Language Verification
 
-Run all four languages (`C++20`, `Node.js`, `Python 3`, and `Lean 4`) and verify bit-exact `SplitMix64` state-by-state agreement:
+Run the three ports (`C++20`, `Node.js`, `Python 3`) and verify bit-exact `SplitMix64` state-by-state agreement, then check the Lean 4 lemmas:
 
 ```bash
 # 1. Compile and run C++20 port directly (~0.8s for n=100, 15 replicates across all 14 benchmarks)
@@ -31,7 +31,7 @@ clang++ -std=c++20 -O3 sorting-morphogenesis/cpp/zhang_sorting_morphogenesis.cpp
 # 2. Run JavaScript / Node.js ES-module port directly
 node sorting-morphogenesis/js/zhang_sorting_morphogenesis.mjs --n 100 --reps 15 --seed 42
 
-# 3. Verify Lean 4 formal proofs (0 errors, 0 sorry)
+# 3. Check the Lean 4 lemmas (0 errors, 0 sorry)
 lean morphoeval/lean/loops/Loop_zhang_sorting_morphogenesis.lean
 
 # 4. Run the unified cross-language verifier & regenerate the 6-panel synthesis figure

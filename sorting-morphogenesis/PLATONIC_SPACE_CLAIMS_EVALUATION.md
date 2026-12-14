@@ -1,6 +1,8 @@
 # Evaluating Michael Levin's "Latent Platonic Space of Patterns" Claims on Sorting Morphogenesis
 
-This document provides a rigorous, code-traceable, and mathematically verified evaluation of the conclusions drawn by **Michael Levin** in his *Latent Platonic Space* papers when citing **Zhang, Goldstein & Levin (2025)**:
+> **Scope note.** The manuscript [`docs/zhang_levin_sorting_morphogenesis_manuscript.pdf`](../docs/zhang_levin_sorting_morphogenesis_manuscript.pdf) is the authoritative statement of these results. Where this document differs from it, follow the manuscript: the Lean 4 file contains small lemmas and fixed-input checks (not a formalization of the simulator or of ensemble statistics); the causal-emergence result holds only for the simplified Bubble-only model with swap-conditioned steps; and 12 of 14 published benchmarks replicate within 4% (Fig. 7A Delayed Gratification and the Fig. 9 `B(dec)+S(inc)` value do not).
+
+This document provides a code-traceable evaluation of the conclusions drawn by **Michael Levin** in his *Latent Platonic Space* papers when citing **Zhang, Goldstein & Levin (2025)**:
 
 1. **Primary Empirical Paper:**
    > **Zhang, T., Goldstein, A., & Levin, M. (2025).** *Classical sorting algorithms as a model of morphogenesis: Self-sorting arrays reveal unexpected competencies in a minimal model of basal intelligence.* **Adaptive Behavior**, 33(1), 25–54. [doi:10.1177/10597123241269740](https://doi.org/10.1177/10597123241269740) · Code: [`Zhangtaining/cell_research@1fd2bd59`](https://github.com/Zhangtaining/cell_research/tree/1fd2bd5921c1f6b423a71f691d5189106a8a1020)
