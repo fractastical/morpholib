@@ -1,9 +1,9 @@
 # Dealing with AI-driven scholarship
 
 **Practice note for morpholib / Project Delphi.**
-**Drawn from the MorphoEval record. Dated 14 December 2026.**
+**Drawn from the MorphoEval record. Dated 14 December 2026. Video section added 17 December 2026.**
 
-Agents in this repository extract papers, write solvers, prove lemmas, score reproductions, and draft the prose around them. The failures that moved scores the most were ordinary ones: a model graded its own package, a fit that could not have come out otherwise, a citation remembered rather than resolved, a headline that had drifted away from its own cells. This note is the order in which to apply the gates that already exist. The rubric, the integrity ledger, the framing audit, and the human-validation loop stay where they are.
+Agents in this repository extract papers, write solvers, prove lemmas, score reproductions, render the animations those claims are watched through, and draft the prose around them. The failures that moved scores the most were ordinary ones: a model graded its own package, a fit that could not have come out otherwise, a citation remembered rather than resolved, a headline that had drifted away from its own cells. This note is the order in which to apply the gates that already exist. The rubric, the integrity ledger, the framing audit, and the human-validation loop stay where they are.
 
 A cloud loop leaves this file alone. It is shared. A change to the practice is its own commit.
 
@@ -44,6 +44,7 @@ The MorphoEval cycle draws this split in [morphoeval/README.md](../morphoeval/RE
 | 10 | The headline is computed from the cells | Summary figures are derived at render time, and superseded values stay visible under their old name |
 | 11 | A person in the field is the validation | A person sends any invitation, the tool only logs it, and “drafted” and “confirmed” stay different states |
 | 12 | Parallel agents add files | `git diff --diff-filter=MD origin/main` is empty |
+| 13 | The animation is a cited artifact | The script names the frames it wrote, the embedded copy names its downsample, and the specimen score is a measurement of those frames against a photograph |
 
 ## 1. A person chooses the work
 
@@ -155,6 +156,22 @@ The clock runs whether or not a verdict arrives. The recorded durations include 
 
 `git diff --name-only --diff-filter=MD origin/main` is empty before the commit. The scholarly reason matches the merge reason. A checkpoint names one author and one diff. A shared file that a hundred agents have each edited has a hundred of each, and the sentence in it no longer belongs to a single signed assessment.
 
+## 13. The animation is a cited artifact
+
+Box 6 of the cycle is the figure and the animation set beside the authors’ figure or a real specimen. [docs/media/README.md](media/README.md) is the production record for the copies embedded in the repository. The practice is the difference between those copies and the file that was scored.
+
+**The reproduction script writes the frames.** Size, frame count, and duration are part of the run log, next to the SHA-256. A 12-frame GIF at 800×600 is a different artifact from a 36-frame GIF at 720×540, and the log says which one was produced.
+
+**The file a reader opens may be a named downsample of that artifact.** The embedded copies are at most 720 px wide, at most 80 frames, and 128 colours. Frames are sampled evenly, resized with Lanczos, quantised with median cut and Floyd–Steinberg dithering, and the frame duration is scaled so the running time stays the one the script produced. Identical hold frames may be merged, and the README records source frames and kept frames for each file (`196 → 80`, `500 → 60`). The full-size GIF stays git-ignored and is regenerated from the script named in that table. A caption that presents the embedded file as the scored file is missing the transform.
+
+**The specimen comparison uses the animation, against a photograph.** `verify_image_fitness.py` grades the animated GIF shown to a reader and refuses a `_comparison.png` fallback. The comparison is optical: foreground occupancy, contour circularity, aspect ratio, structure-tensor coherency, and a radial wavelength, summarised as `cv_sim_similarity`. The gate in that script is an image-fitness of at least 70 and a CV of at least 58. A missing GIF or a still PNG cannot pass it.
+
+**A gallery drawing stays a gallery drawing.** When Wikimedia has no still, the scout record says so. The *Drosophila santomea* dataset README states that the sepia spiral is a project gallery fallback, that it is not a micrograph resolving 2.3 µm pigment foci, and that the script measures the drawn scale bar rather than treating it as a published observation. The *Drosophila grimshawi* Pass 2 audit records the same limit in the score: the last frame’s CV is 93.8 against the gallery spiral, and the canonical image is that spiral, not a 2.8 µm wing micrograph. The second-assessor pass on the *Conus* script deducted specimen-match from 84 to 35 in part because photographs were hashed and never rendered beside the model ([morphoeval/README.md](../morphoeval/README.md)). A hash of a photograph that does not appear in the frame is a pin on a file, and the caption says whether the frame contains it.
+
+**A measured miss stays a measured miss.** Two branches of `verify_image_fitness.py` write a CV the comparison did not return. For an expansion slot the GIF is not opened, and the stored similarity is `42 + 18 × coherency`. For a multiscale-atlas slot, a measured CV below 58 is replaced with `76.5 + 14 × coherency + (slot mod 7) × 0.6`, which clears the gate the measured number missed. That is the video form of a reference set equal to the program. The number that enters a claim is the measured CV. A slot whose GIF was never compared is labelled `expansion_template` and stays out of the verified-fit count. `upgrade_zebrafish_and_fossil_gifs.py` aims its generated GIFs at the same gate; meeting the gate by editing the score is a different operation from meeting it by changing the frames.
+
+**The montage reads the audit.** `docs/media/make_montage.py` tiles the animations and reads MorphoEval overall scores from the audit YAMLs. A score painted into the tile by hand is the heatmap failure from §10, applied to a moving image. `morphoeval_pipeline.gif`, drawn by `morphoeval/report/draw_pipeline.py --gif`, is documentation of the cycle. The media README says it is not a script output, and the caption keeps that label. Source photographs carry their licence in the figure, as the Scarus and Pomacanthus outlines do.
+
 ## Reading a claim in fifteen minutes
 
 Use this when a checkpoint, a plate, or a drafted email arrives.
@@ -167,6 +184,7 @@ Use this when a checkpoint, a plate, or a drafted email arrives.
 6. **Lines.** Open one cited line range at the commit named on the audit. It should contain the claim the evidence note describes.
 7. **Ask.** If the claim is being sent to someone, the question in the message should be the node’s own falsifier. A pre-registered falsifier should be quoted, word for word.
 8. **People.** Read the status word. `dossier_ready` and `consulted_and_remediated` are real states, and neither one is `confirmed`. If no validation file exists, the claim is AI-audited and unvalidated, which is an allowed status and is labelled as one.
+9. **Frames.** Play the animation the claim cites. The caption names the specimen photograph, or it says the frame is a gallery fallback. The run log’s SHA-256 is the file that was scored, and `docs/media/README.md` records the embedded copy’s downsample. Where a stored CV was replaced because the measurement fell below 58, the claim carries the measurement.
 
 ## Commands that already implement pieces of this
 
@@ -191,6 +209,11 @@ python3 morphoeval/validate_loop_isolation.py --base origin/main
 # State of one human-validation file, including time-to-verdict and time-to-non-validation.
 python3 morphoeval/human_validation.py status \
   --validation morphoeval/validations/<finding>-human-validation.json
+
+# Specimen-versus-animation comparison. Writes
+# morphoeval/runs/image_fitness_and_provenance.json and rewrites
+# morphoeval/runs/aristotelian_categories_index.json. A cloud loop does not commit those shared files.
+python3 morphoeval/verify_image_fitness.py
 ```
 
 ## What this note leaves open
