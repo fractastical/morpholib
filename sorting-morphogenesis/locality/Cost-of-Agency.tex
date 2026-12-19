@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in,headheight=15pt]{geometry}
+\usepackage{booktabs,amsmath,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{134E54}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,pdftitle={The Cost of Agency},pdfauthor={Joel Dietz}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}PROJECT DELPHI \quad / \quad MORPHOLIB}\fancyhead[R]{\small\sffamily Sorting systems \quad 1.0}\fancyfoot[L]{\small\itshape The Cost of Agency}\fancyfoot[R]{\small\thepage}
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries\sffamily\color{ink}#1\par}\smallskip}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedbottom
+\begin{document}
+{\Huge\bfseries\sffamily The Cost of Agency\par}
+{\Large\sffamily Locality, Information Flow, and Emergent Computation in Autonomous Cell-Sorting Systems\par}
+\medskip
+\textbf{Joel Dietz} \quad Project Delphi \hfill 19 December 2026
+
+\heading{Abstract}
+Does a cell need to address distant cells to reproduce the behavior of a sorting array? We ran 720 matched input and schedule combinations under four architectures and one control. Serial neighbor relays reproduced the original shared-array decisions at transaction boundaries in every comparison. For 48 distinct keys without frozen cells, routed Selection used 20.28 times the mean message count of direct communication. On the very same routed runs, a measure called delayed gratification averaged 3.672 when scored after completed transpositions and 0.024 when scored after each adjacent exchange. Bubble exhibited positive mean scores using only local comparisons. Freezing two cells did not raise the mean in this design. These results distinguish the information a rule uses, the cost of transporting it, and the observations used to infer agency.
+
+\heading{1. What counts as local?}
+Zhang, Goldstein and Levin study sorting as a model of collective behavior \cite{zhang}. An agent can decide for itself while consulting a globally accessible array. In the source implementation \cite{source}, Bubble compares an immediate neighbor. Insertion exchanges with its left neighbor only after checking the preceding sequence. Selection tracks a candidate position beginning at the left boundary. It can compare and exchange with the occupant directly. The cursor belongs to the cell; it is not an oracle for the correct destination.
+
+Consider a final cell holding 3 in $[1,2,5,3]$ and $[2,1,5,3]$. The neighbor is 5 in both. Insertion permits the first move but blocks the second because the earlier 2 and 1 are reversed. An immediately adjacent move can therefore depend on a remote fact. A one-bit ordered/not-ordered answer can carry that fact, although constructing the answer takes work.
+
+\heading{2. Prospective comparisons}
+We froze the design on GitHub before the main experiments \cite{protocol}. We predicted matching transaction histories under faithful transport, higher routed Selection cost, positive Bubble delayed gratification, and less final clustering under a replacement policy with duplicate keys. We also tested whether two freezes raise Bubble scores. The protocol is a versioned public record, not an independent registry submission. All runs, including timeouts, enter the reported means.
+
+\newpage
+\heading{3. Experimental design}
+A transaction starts with one uniformly sampled position and ends when its effects have finished. There is no interleaving within a transaction. The scheduler supplies opportunities, not swap choices. Five runs share each initial state and activation stream.
+
+\textbf{A. Shared array.} We execute the pinned upstream Python \texttt{move} methods with one active group, ascending order, visualization off, no separate update call, and externally supplied Bubble side draws. Frozen identities cannot initiate moves but active cells can displace them. We count indexed list accesses, not snapshot iteration. A separate timing check uses OS threads.
+
+\textbf{B. Direct actors.} A site holds an immutable occupant record. Synchronous request/reply messages read a key and freeze flag or exchange occupants. Insertion scans from the left until failure, resetting the previous value at a freeze. Selection advances its cursor on an unsuccessful active comparison or frozen target. The cursor moves with the occupant.
+
+\textbf{C. Routed actors.} Selection requests pass between adjacent sites. To exchange endpoints at distance $d$, walk the first occupant across $d$ edges, then move the other back across $d-1$ edges. Intermediate occupants return to their original sites. For example, $[4,2,1]\to[2,4,1]\to[2,1,4]\to[1,2,4]$. Insertion sends a leftward query and returns a prefix certificate (validity and last key), preserving any earlier failure. This implementation makes a full pass even when a direct scan could exit early.
+
+\textbf{D. Unindexed actors.} The policy has oriented ports but no index, length or arbitrary address. Missing ports reveal boundaries. Bubble and Insertion keep their decisions; Insertion still receives remote evidence over multiple hops. Instead of a cursor, a Selection-type cell compares left and exchanges only on a strict inversion. This is a different policy. \textbf{E}, an indexed control, uses the same replacement and C's prefix logic. E tests coordinate removal within that policy; C versus D alone cannot isolate it.
+
+\heading{Sampling and accounting}
+At each $n\in\{12,24,48\}$, seeds 0--29 generate shuffled keys and independent label, freeze, activation and side streams. We test three homogeneous rules with zero or two frozen identities, plus balanced Bubble/Selection mixtures with distinct keys or four copies per key, no freezes. Stop at first sorted transaction boundary or $12n^2$ attempts, including idle activations. This gives $3\times30\times8\times5=3{,}600$ runs, not independent replicates.
+
+Each request and each response, including acknowledgments, counts as one modeled 64-bit frame per link. A direct link costs one hop at any distance. In C a successful Selection at distance $d$ uses $2d$ query frames, $2(2d-1)$ exchange frames and $2(d-1)$ control frames. We exclude initialization, scheduling, observation and termination. Bits denote fixed-width traffic, not entropy, processor work or a minimum cost. A's indexed reads and writes are a different unit, not free messages.
+
+\newpage
+\heading{4. Identical decisions, different costs}
+All 720 matched sets agreed on transaction digests within A/B/C and within D/E. We hashed activation positions, resulting cursor at the activated site, swap flags and the full ordered occupant records after swaps. Equal duplicate records are indistinguishable. Consensus is a check of these implementations under serialization, not proof of equivalence under concurrency.
+
+\begin{center}\small
+\begin{tabular}{rrrrrrr}\toprule
+&\multicolumn{2}{c}{Mean frames}&\multicolumn{2}{c}{Mean swaps}&\multicolumn{2}{c}{Mean DG in C}\\
+$n$&Direct B&Routed C&Logical&Elementary C&Logical&Elementary\\\midrule
+12&209&1,184&20.1&144.7&1.889&0.153\\
+24&836&8,852&71.5&1,004.1&4.275&0.057\\
+48&3,249&65,885&248.9&6,806.5&3.672&0.024\\\bottomrule
+\end{tabular}\par
+Table 1. Selection, distinct keys, no freezes; 30 runs per size and mode.\end{center}
+At 48 keys all these Selection runs sorted. The mean added traffic was 4.009 million bits (paired 95\% interval 3.907--4.114 million). A averaged 7,047 indexed reads and 498 writes. D sorted with 6,364 frames on average using the replacement rule. Bubble used 6,246 frames in each message architecture. For Insertion the direct and routed means were 837,354 and 1,260,194 frames; early exit and timeouts affect these totals.
+
+\textbf{Delayed gratification (DG).} Starting with the initial number of adjacent descents, discard zero changes and combine consecutive changes of like sign. Pair each rise $y$ with the following fall of magnitude $x$. Average $(x-y)/y$ within runs, assigning zero without a complete pair, then average runs. At $n=48$ the elementary-minus-logical difference in C was $-3.648$ ($-4.425,-3.055$). A return trip restores temporarily disturbed neighbors. Counting those disturbances changes the setback and recovery pairs even when the logical sort is unchanged. This statistic does not establish planning.
+
+\heading{5. Freezes and finite budgets}
+\begin{center}\small
+\begin{tabular}{rrrrrrrr}\toprule
+&\multicolumn{2}{c}{Bubble}&\multicolumn{2}{c}{Insertion}&\multicolumn{2}{c}{Selection}&Bubble DG change\\
+$n$&0&2&0&2&0&2&2 minus 0 (95\% interval)\\\midrule
+12&30&11&30&1&30&0&$-0.097\;[-0.179,-0.013]$\\
+24&30&9&30&0&30&0&$-0.024\;[-0.065,0.024]$\\
+48&30&14&14&0&30&1&$-0.007\;[-0.027,0.013]$\\\bottomrule
+\end{tabular}\par Table 2. A/B/C successes out of 30; headers count frozen identities.\end{center}
+Bubble's unfrozen mean DG was 0.697, 0.479 and 0.419, respectively. In an exploratory check, its 34 frozen successes were exactly the 34 starts with the frozen pair already in relative order. Two passive occupants cannot cross via adjacent swaps. D/E matched Bubble and Insertion outcomes; replacement Selection sorted 1, 0 and 0 frozen trials and all unfrozen trials at each size. A timeout need not imply impossibility.
+
+\newpage
+\heading{6. Clustering and causal scale}
+For balanced mixtures, count equal-label neighboring pairs and divide by $n$. Under independent random balanced labeling, each edge matches with probability $(n/2-1)/(n-1)$, giving an expected score $1/2-1/n$ for a label-blind ordering. All mixtures sorted. Distinct keys fix the final order, so C and D had identical final scores. At 48 keys their mean peaks were 0.652 and 0.605. Peaks select maxima over histories of different lengths and cannot be compared directly with the fixed-time null.
+
+With four copies of each key, mean final D minus C was $-0.028$ at 12 ($-0.081,0.028$), $-0.043$ at 24 ($-0.083,-0.001$), and $-0.028$ at 48 ($-0.054,-0.001$). At 48 the means were 0.467 and 0.495 against 0.479 expected. Both separate null contrasts included zero. The paired difference concerns tie handling and policy, not evidence for sensing labels. All intervals use 10,000 paired seed bootstrap draws within size, marginal and uncorrected for multiplicity.
+
+\textbf{Causal scale.} We enumerate every permutation and one uniform activation with fresh leftmost cursor, no freezes and both equiprobable Bubble sides. Following the normalized effectiveness measure \cite{hoel}, use $CP=I(X;Y)/\log_2|X|$ with uniform inputs at each scale. Average micro transitions uniformly within each inversion-count class and sum outputs by class. Report $\Delta CP=CP_{\rm count}-CP_{\rm permutation}$. For swap conditioning remove self-loops before aggregation, renormalizing each row and retaining a self-loop if no swap exists.
+
+\begin{center}\small\begin{tabular}{rrrrr}\toprule
+&\multicolumn{2}{c}{Bubble or replacement}&\multicolumn{2}{c}{Original Selection}\\
+$n$&Raw&Swap&Raw&Swap\\\midrule
+4&$-0.045$&$+0.094$&$-0.153$&$-0.155$\\
+5&$-0.054$&$+0.115$&$-0.192$&$-0.201$\\
+6&$-0.061$&$+0.119$&$-0.216$&$-0.229$\\\bottomrule\end{tabular}\par Table 3. Exact enumeration, rounded $\Delta CP$.\end{center}
+Each inverted edge has the same total activation probability under Bubble and the left-only replacement. Each successful exchange reduces inversion count by exactly one. Conditioning therefore removes waiting and makes the count transition deterministic. This is a one-step intervention, not a Markov model of persistent cursors or a measure of communication cost.
+
+\heading{7. What the experiment establishes}
+Nearest-neighbor transport sufficed to preserve the measured transaction histories under a serialized schedule. It did not eliminate remote information. The clearest distinction is between the cost of implementing a specified algorithm and the cost of reaching the same sorted output with a different one. The results support local generation of some behavioral signatures, but neither infer intentions from them nor decide a metaphysical account of agency.
+
+\newpage
+\heading{8. Verification and scope}
+\textbf{Formal results.} Lean 4.19.0 checked five abstract claims using its standard library. For a synchronous rule on an integer line with left, center and right inputs, agreement on those inputs implies agreement after one step. Induction extends this to agreement after $t$ steps if initial configurations agree within radius $t$. If a boundary rule ignores its right port, changes strictly to the right never influence the left bank. This is one-sided isolation; ordinary frozen occupants in the simulations are not disconnected sites.
+
+For finite lists, any finite chain of adjacent swaps preserves the multiset. Exchanging an inverted adjacent pair removes exactly one inversion, with arbitrary prefix and suffix, including ties elsewhere. The latter theorem does not apply to every intermediate swap of a routed nonlocal exchange. A transaction can span many one-hop steps. None of these proofs certifies the Python implementation, statistical estimates, termination or scheduler fairness.
+
+\textbf{Execution checks.} We tested endpoint routing across every directed pair for lengths 2 through 9, compared prefix decisions on all four-key permutations and freeze masks, and checked the DG reducer against a turning-point implementation on 4,096 paths. Replaying all 90 unfrozen routed Selection runs reproduced both scores with that independent reducer. In the archived 48-key seed-zero trace, 231 logical exchanges expand to 5,417 adjacent exchanges; DG changes from 2.667 to 0.026.
+
+\textbf{Schedule sensitivity.} Separately, ten starts per case at 12 keys used a bounded OS worker per identity with up to $12n$ calls each and voluntary yields. All 50 unfrozen trials sorted. With two freezes, Bubble sorted 2 of 10; Insertion and Selection sorted none. These unpaired descriptive counts are schedule-dependent. They do not validate the timing of a live multithreaded system. Simulated RPC calls are synchronous, not physical network measurements. Pipelining, alternative encodings and cached prefix certificates could change cost ratios.
+
+\heading{Records and acknowledgments}
+Code, inputs by seed, run tables, example trace and proofs:\\
+{\small\url{https://github.com/fractastical/morpholib/tree/main/sorting-morphogenesis/locality}}\\
+Correspondence and corrections: \url{https://github.com/fractastical/morpholib/issues}.
+
+We thank Zhang, Goldstein and Levin for releasing the implementation, and GitHub contributor \texttt{micseydel} for raising the actor-model question in \href{https://github.com/Zhangtaining/cell_research/issues/2}{cell\_research issue 2}. Nathan Sweet's critical discussion of sorting experiments motivated attention to null comparisons. Acknowledgment does not imply endorsement. AI tools assisted with implementation, analysis and drafting.
+
+{\small\begin{thebibliography}{4}\setlength{\itemsep}{1pt}
+\bibitem{zhang} T. Zhang, A. Goldstein and M. Levin. Classical sorting algorithms as a model of morphogenesis: Self-sorting arrays reveal unexpected competencies in a minimal model of basal intelligence. \emph{Adaptive Behavior} 33, 25--54 (2025). \href{https://doi.org/10.1177/10597123241269740}{doi:10.1177/10597123241269740}.
+\bibitem{source} Zhangtaining. \href{https://github.com/Zhangtaining/cell_research/tree/1fd2bd5921c1f6b423a71f691d5189106a8a1020/modules/multithread}{cell\_research, multithreaded cells}. Revision \texttt{1fd2bd59}.
+\bibitem{protocol} J. Dietz. \href{https://github.com/fractastical/morpholib/blob/cf3f9f7c07df35250571ebabec19e03bc294bed5/sorting-morphogenesis/locality/PROTOCOL.md}{The Cost of Agency: prospective protocol}. Morpholib, revision \texttt{cf3f9f7c} (2026).
+\bibitem{hoel} E. P. Hoel. Quantifying emergent complexity. \emph{Patterns} 7, 101472 (2026). \href{https://doi.org/10.1016/j.patter.2025.101472}{doi:10.1016/j.patter.2025.101472}.
+\end{thebibliography}}
+\end{document}
