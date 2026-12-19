@@ -167,7 +167,7 @@ When we audited the morphometrics literature across **three independent datasets
 
 ## Claims 5–7: Planarians, Picasso Tadpoles, and Xenobots
 
-How does a living tissue actually store a target coordinate in that morphospace? The three wet-lab results are valid. A planarian remembers a two-headed target after the drug is gone, a scrambled tadpole face moves back to the froglet layout along paths it was never shown, and a sculpted clump of frog skin assembles daughters with no change in its genome. What we built afterwards is a set of reduced equations, to test whether ordinary physics already produces those attractors. The equations reproduce them. The points held back below are about what the equations leave out, not about whether the experiments happened:
+How does a living tissue actually store a target coordinate in that morphospace? The published experiments are cited below. What this audit scores is the reduced equations built afterwards: a planarian model that keeps a two-headed voltage, a tadpole model that returns a scrambled face, and a xenobot model whose `65°` mouth sweeps cells into a daughter. The points held back are about what those equations leave out. They are not a new measurement of the animals:
 
 ### Claim 5 — Two-headed planarians remember a voltage ([Oviedo et al. 2010](https://doi.org/10.1016/j.ydbio.2009.12.012); [Beane et al. 2011](https://doi.org/10.1016/j.chembiol.2010.11.012); [Pietak & Levin 2016](https://doi.org/10.3389/fbioe.2016.00055)/[2017](https://doi.org/10.1098/rsif.2017.0425); [Cervera, Levin & Mafé 2021](https://doi.org/10.1016/j.biosystems.2021.104511))
 
@@ -189,12 +189,12 @@ Scramble a tadpole’s eyes, jaws, and nostrils and they do not crawl back along
 
 ### Claim 7 — Xenobots copy themselves with no genetic change ([Kriegman, Blackiston, Levin & Bongard 2020](https://doi.org/10.1073/pnas.1910837117), [2021](https://doi.org/10.1073/pnas.2112672118))
 
-Sculpt ciliated frog-skin spheroids into a C-shaped mouth of about `65°` and set them in a dish of loose cells. The cilia make currents, the currents sweep cells into the mouth, adhesion sticks those cells into a daughter, and the daughter does it again — three or four generations. A sphere manages one. A flat slab manages none. The model used here centers the efficiency curve on `65°`, and the Stokes runs use that same angle.
+In the simulation, a C-shaped mouth of `65°` sweeps loose cells into a daughter, and the daughter does it again for three or four generations in the model output. A sphere manages one. A flat slab manages none. The efficiency curve is centered on `65°`, and the Stokes runs use that same angle. The published xenobot papers are the laboratory claim; this section scores the simulation.
 
 ![](https://fractastical.github.io/morpholib/media/xenobot_evolutionary_biobots_growth.gif)
 
 *Plate XVI — Kinematic self-replication. A C-shaped ciliated spheroid (`θ ≈ 65°`) sweeps dissociated cells into its mouth pocket until adhesion binds them into a motile daughter, for `3–4` generations versus `1` for a sphere and `0` for a slab. The efficiency peak is centered at `65°` in the sweep formula. Provenance: [the xenobot model](https://github.com/fractastical/morpholib/blob/main/models/2020-kriegman-xenobot-evolutionary-biobots.py), 8×8×7 voxel lattice and 2D regularized-Stokeslet squirmer.*
 
-> **Verdict — Claims 5–7: The laboratory results are valid.** The two-headed memory, the face that finds itself, and the kinematic self-replication are published experimental results. A standard biophysical model reproduces each one, with a named attractor: bistable voltage memory, descent toward a target face, a hydrodynamic capture optimum. The `−2.2` points across the three are the gaps in our reduced equations. They are not a deduction against the experiments.
+> **Verdict — Claims 5–7: the score is of the simulations.** The two-headed memory, the face that finds itself, and the kinematic self-replication are published experimental results, cited above. What the `95.0%`, `95.0%`, and `90.1%` measure is whether the reduced equations reproduce those results: bistable voltage memory, descent toward a target face, and a hydrodynamic capture optimum at `65°`. The `−2.2` points are the gaps in those equations. They are not a new laboratory finding, and they are not a deduction against the experiments.
 
 ---
