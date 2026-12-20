@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.94in,headheight=15pt]{geometry}
+\usepackage{booktabs,amsmath,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{164C59}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,pdftitle={The Dietz--Fields Agency Test},pdfauthor={Joel Dietz}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}PROJECT DELPHI \quad / \quad MORPHOLIB}\fancyhead[R]{\small\sffamily Four Lights \quad 1.0}\fancyfoot[L]{\small\itshape The Dietz--Fields Agency Test}\fancyfoot[R]{\small\thepage}
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries\sffamily\color{ink}#1\par}\smallskip}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedbottom
+\begin{document}
+{\LARGE\bfseries\sffamily The Dietz--Fields Agency Test\par}
+{\Large\sffamily Observational Equivalence, Information Acquisition, and the Limits of Behavioral Inference\par}
+\medskip
+\textbf{Joel Dietz} \quad Project Delphi \hfill 20 December 2026
+\heading{Abstract}
+What can a blinking light tell us about the controller behind it? We prove in Lean that every finite binary record of length $n$ has a deterministic replay with $n+1$ states, and that two such machines can match the record but disagree on the next bit. A small pilot with the public Four Lights signal generator illustrates a practical ambiguity: the two human-labeled samples were identical, while the pseudorandom and quantum labels were interchanged by a nearest-neighbor classifier at the original sampling rate. Separate simulations over 64 matched seeds distinguish cue following, reward-based adaptation and information access. A direct wire transmitted previously withheld target bits as accurately as the adaptive controller. We conclude that a successful information test can demonstrate access to a channel without identifying agency.
+
+\heading{1. The question behind the lamps}
+Four Lights asks observers to identify a recorded human, a repeating program, a pseudorandom program and a quantum-derived source from visible signals \cite{lights}. These describe implementations, not mutually exclusive ontological kinds. A human recording can be played by a program. A deterministic controller can read a noisy sensor. A buffered quantum stream can be copied exactly. No local light in this experiment tests nonlocal signaling or a Bell inequality.
+
+The Dietz--Fields conjecture motivates a distinction between three questions. Can we identify a source from a specified menu? Can we rule out all deterministic alternatives? Can we show that a system uses an external fact to achieve a goal? A positive answer to the first or third does not entail a positive answer to the second. We use ``agency test'' for a battery probing these distinctions, not a validated measure of consciousness or intentionality.
+
+\heading{2. An exact finite-observation limit}
+For any $x\in\{0,1\}^n$ and bit $b$, construct a unary Moore machine \cite{moore} with states $0,\ldots,n$, starting at zero. It emits before advancing. Define
+\[
+ T(i)=\min(i+1,n),\qquad O(i)=\begin{cases}x_i&i<n,\\ b&i=n.\end{cases}
+\]
+By induction the state at tick $t\le n$ is $t$. Thus the first $n$ outputs equal $x$. Choosing $b=0$ and $b=1$ gives different next outputs, even for the empty prefix. The construction uses the observed data; it is not an advance predictor.
+
+\newpage
+\heading{3. What the proof does and does not say}
+The order of quantifiers matters: for every finite record there exists a matching machine. We did not find one fixed machine matching every record. Restrictions on state budget, prior probabilities or permitted inputs can still support useful inference. A replay may be much less plausible than a compact generative model. Lean 4.19.0 checked both \texttt{finiteReplay} and \texttt{unknownNext} before empirical sampling, with no admitted lemmas. The proofs and prospective protocol are pinned in Morpholib \cite{protocol}; this was not an independent registry submission.
+
+\heading{4. Passive observation: a signal pilot}
+We made two labeled requests per source to the public Four Lights API \cite{lights}. Each returned 120 seconds of changes on a 200 ms clock. We took the most recent light state at each of 600 ticks. The physical-source responses identified ANU and Quantis-backed public entropy respectively. We did not independently verify their origin. Neither a live human nor an interactive quantum device was tested.
+
+We added two seeded traces each from four models: a swap indicator for 48 local Bubble cells, the center of a 101-cell Rule 30 ring, a fixed cue tracker, and a reward-updated table. The latter two saw the same fair cue pairs with a switch from copying the first cue to XOR halfway through. Synthetic ticks have no implied physical duration. Each trace was also sampled at strides two and four. All 48 source/replicate/stride combinations agreed bit-for-bit with deterministic replays.
+
+For each string we measured marginal Shannon entropy $H$, one-step conditional entropy $H_1=H(X_{t+1}\mid X_t)$, adjacent mutual information $I$, and LZ76 phrase count multiplied by $\log_2(n)/n$ \cite{lz}. We allow overlapping copies and count a final incomplete phrase. $H_1$ is not the full entropy rate. In particular, the repeating 11-bit program has asymptotic entropy rate zero despite $H_1$ near one. The finite LZ statistic need not lie below one.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+First sample, 600 ticks & $H$ & $H_1$ & $I$ & scaled LZ\\\midrule
+Human recording & .966 & .516 & .451 & .431\\
+Repeating program & .994 & .987 & .006 & .077\\
+Pseudorandom &1.000&1.000&.000&1.107\\
+Quantum channel (ANU)&.999&.998&.001&1.092\\
+Bubble swaps&.895&.894&.002&.969\\
+Rule 30&1.000&.998&.002&1.077\\
+Fixed tracker&1.000&1.000&.000&1.123\\
+Adaptive table&.999&.999&.000&1.107\\\bottomrule
+\end{tabular}\par Table 1. Entropies and information in bits. Rounding can hide small differences.\end{center}
+
+\newpage
+\heading{5. Recognition is not source identification}
+For each stride, we classified each second sample by the closest first sample in unweighted Euclidean distance on the four features. Labels were assigned independently, without a one-of-each constraint. No distances tied. These are illustrative counts, not estimates of population accuracy.
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Reference set & 200 ms & 400 ms & 800 ms\\\midrule
+API sources only & 2/4 & 3/4 & 3/4\\
+API plus four models & 3/8 & 4/8 & 2/8\\\bottomrule
+\end{tabular}\par Table 2. Correct query labels. Synthetic series use the corresponding tick strides.\end{center}
+At 200 ms, the API-only classifier matched the deterministic cycle and human recording but exchanged the pseudorandom and quantum labels. At 400 ms it called both irregular sources quantum; at 800 ms it called both pseudorandom. Reducing sampling frequency also reduced record length. These numbers cannot isolate the two effects or establish indistinguishability in distribution.
+
+The human training and query strings matched on all 600 bits. This was the only exact cross-replicate duplicate at full resolution. Excluding the human query leaves one correct answer among three at 200 ms with the original reference set. We therefore have no independent evidence of generalization to a new human trace. A larger test should partition recordings by person and entropy batches by provenance before training.
+
+\heading{6. Intervening on a simulated controller}
+We separately ran four policies on 64 matched pseudorandom seeds. Each seed provided 512 fair cue pairs $(x,z)$ in four 128-trial blocks. The correct output was $x$, then $x$ with disturbance probes, then $1-x$, then $x\oplus z$. Policies received no block label. This fixed order tests within-sequence adjustment, not order-independent generalization.
+
+The fixed policy corrects the binary actuator toward $x$; the command simplifies to copying $x$. The adaptive table initially predicts $x$ for each pair. After an incorrect answer it flips that entry. Correctness feedback and a binary output reveal the right answer for that pair. A random baseline draws independent bits. A replay baseline uses a prerecorded identity response to an independent cue stream, matching the marginal distribution but not the present cues.
+
+On fair-coin disturbance trials we flipped the actuator after the command. Restoration asks whether a previously correct output returns to target in one extra action with both cues held fixed. We average each seed's conditional rate. Replay and random probes read the next tape position without advancing the main trial clock. Probes therefore are not independent trials. The programmed command can overwrite the disturbance; successful restoration need not imply that the controller detected it.
+
+\newpage
+\heading{7. What the interventions reveal}
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Policy & Identity & Restore & Inverted & XOR & XOR transfer\\\midrule
+Fixed tracker &1.000&1.000&.000&.489&.989\\
+Adaptive table&1.000&1.000&1.000&1.000&.930\\
+Random&.497&.509&.499&.504&.037\\
+Replay&.498&.494&.505&.488&.031\\\bottomrule
+\end{tabular}\par Table 3. Last 64 trials per goal, conditional restoration across the disturbance block, and full-block XOR transfer in bits. Values average 64 seeds.\end{center}
+We resampled matched seed indices 10,000 times for marginal 95\% percentile intervals. No multiple-testing correction was applied. Fixed minus replay restoration was .506 [.484, .528]. The initial identity task cannot separate fixed and adaptive policies. After inversion, adaptive accuracy averaged .751 in the first 16 trials and 1.000 in the last 64. For the previously unseen XOR mapping, those values were .875 and 1.000. The late adaptive advantage over fixed was .511 [.496, .525]. This is rapid relearning of four entries, not zero-shot reasoning.
+
+\textbf{Counterfactual responses.} We changed one input at a time with the same policy memory and random draw, without updating the table during probes. In the XOR block the adaptive action changed on 98.6\% of first-cue flips and 97.3\% of second-cue flips. The fixed action changed on 100\% and 0\% respectively. A policy can be highly responsive yet ignore the relevant second input.
+
+\textbf{Information flow.} With cue $U_t=(x_t,z_t)$ arriving before action $A_t$, the one-step transfer statistic is the empirical conditional mutual information $I(U_t;A_t\mid A_{t-1})$ \cite{te}. We omit the first trial per block. Finite counts bias the plug-in estimate upward. The fixed tracker transmitted more by this measure on XOR than the adaptive system despite much lower accuracy. High transfer alone need not indicate appropriate use of information.
+
+\heading{8. New information versus a new capability}
+In a separate reset, each seed generated 256 withheld target bits. A sensor supplied either the actual bit or an independent sham bit. A direct wire had no memory or reward rule. It simply returned the sensor input. Wire, fixed tracker and adaptive table each scored 100\% with access, averaging .9975 bits of target--output mutual information. With sham input they scored 49.56\%, 49.56\% and 49.63\%. The wire's paired advantage was .504 [.498, .511]. Random and replay stayed near chance in both conditions.
+
+The sensor delivered the answer. This test establishes access, not discovery. Previously unknown means withheld from the controller before sensing, not a fact independently discovered about the world. A stronger test would require reconstructing a hidden rule from partial observations and evaluating predictions on held-out cases without feedback.
+
+\newpage
+\heading{9. A causal-scale control}
+We calculated normalized effectiveness on four exact transition systems, not on the downloaded recordings. The microstate is the pair (output, cue); intervene uniformly on all four possibilities, then refresh the next cue independently. The next output is constant zero, the previous output, an independent fair bit, or the current cue. At each scale use $CP=I(S;S')/\log_2|S|$ under uniform interventions \cite{hoel}. For a projection, average transitions uniformly over hidden input states and sum over hidden outputs. Report $\Delta CP=CP_{\mathrm{macro}}-CP_{\mathrm{micro}}$.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Rule & Micro $CP$ & $\Delta CP$ output only & $\Delta CP$ cue only\\\midrule
+Constant or random &0&0&0\\
+Hold previous output &.5&+.5&$-.5$\\
+Copy cue &.5&$-.5$&$-.5$\\\bottomrule
+\end{tabular}\par Table 4. Exact intervention values for the specified state descriptions.\end{center}
+Keeping a bit unchanged earns a positive difference under the output projection. Perfect tracking earns a negative one: the cue that determines the next output is lost when projecting to output alone. This comparison does not rank agents. It shows how a choice of state can reward persistence over useful tracking.
+
+\heading{10. Conclusion}
+A finite lamp record cannot rule out deterministic replay without constraints on the alternatives. Interventions support narrower claims: a policy depends on a cue, restores a target, or adjusts after feedback. Each claim needs its own control. The wire is a counterexample to equating transmission of new, verifiable information with agency; the adaptive table is a counterexample to requiring a complex mechanism for short-task flexibility. Neither result rules out agency in a particular system.
+
+\heading{Records and acknowledgments}
+\url{https://github.com/fractastical/morpholib/tree/main/agency-test}\\
+Corrections: \url{https://github.com/fractastical/morpholib/issues}.
+
+The name credits Joel Dietz and Chris Fields for the thought experiment and discussion, not joint authorship or endorsement of this study. We acknowledge the Four Lights contributors and entropy providers. AI tools assisted with code, proofs, analysis and drafting.
+
+{\small\begin{thebibliography}{6}\setlength{\itemsep}{1pt}
+\bibitem{lights} J. Dietz and C. Fields. \href{https://bioelectricity.net/great-debates\#four-lights}{Four Lights: Dietz--Fields Agency Test}. Bioelectricity.net, \href{https://bioelectricity.net/api/openapi.yaml}{signal interface}, accessed 20 December 2026.
+\bibitem{moore} E. F. Moore. Gedanken-experiments on sequential machines. In \emph{Automata Studies}, 129--153 (1956).
+\bibitem{protocol} J. Dietz. \href{https://github.com/fractastical/morpholib/tree/927cd4f36ab9a2c8f09c1ac6412820e445831a04/agency-test}{Prospective analysis plan and Lean proofs}. Morpholib, revision \texttt{927cd4f3} (2026).
+\bibitem{lz} A. Lempel and J. Ziv. On the complexity of finite sequences. \emph{IEEE Trans. Inf. Theory} 22, 75--81 (1976).
+\bibitem{te} T. Schreiber. Measuring information transfer. \emph{Phys. Rev. Lett.} 85, 461--464 (2000).
+\bibitem{hoel} E. P. Hoel. Quantifying emergent complexity. \emph{Patterns} 7, 101472 (2026).
+\end{thebibliography}}
+\end{document}
