@@ -2,143 +2,119 @@
 \usepackage[letterpaper,margin=0.94in,headheight=15pt]{geometry}
 \usepackage{booktabs,amsmath,xcolor,fancyhdr,hyperref}
 \definecolor{ink}{HTML}{164C59}
-\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,pdftitle={The Dietz--Fields Agency Test},pdfauthor={Joel Dietz}}
-\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}PROJECT DELPHI \quad / \quad MORPHOLIB}\fancyhead[R]{\small\sffamily Four Lights \quad 1.0}\fancyfoot[L]{\small\itshape The Dietz--Fields Agency Test}\fancyfoot[R]{\small\thepage}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,pdftitle={Towards an Operational Test of Agency},pdfauthor={Joel Dietz}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}PROJECT DELPHI \quad / \quad MORPHOLIB}\fancyhead[R]{\small\sffamily Selective investigation \quad 1.0}\fancyfoot[L]{\small\itshape Towards an Operational Test of Agency}\fancyfoot[R]{\small\thepage}
 \newcommand{\heading}[1]{\par\medskip{\large\bfseries\sffamily\color{ink}#1\par}\smallskip}
 \setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedbottom
 \begin{document}
-{\LARGE\bfseries\sffamily The Dietz--Fields Agency Test\par}
-{\Large\sffamily Observational Equivalence, Information Acquisition, and the Limits of Behavioral Inference\par}
+{\LARGE\bfseries\sffamily Towards an Operational Test of Agency\par}
+{\Large\sffamily Information Acquisition, Goal-Directed Interaction, and Counterfactual Adaptation\par}
 \medskip
 \textbf{Joel Dietz} \quad Project Delphi \hfill 21 December 2026
 \heading{Abstract}
-What can a blinking light tell us about the controller behind it? We prove in Lean that every finite binary record of length $n$ has a deterministic replay with $n+1$ states, and that two such machines can match the record but disagree on the next bit. A small pilot with the public Four Lights signal generator illustrates a practical ambiguity: the two human-labeled samples were identical, while the pseudorandom and quantum labels were interchanged by a nearest-neighbor classifier at the original sampling rate. Separate simulations over 64 matched seeds distinguish cue following, reward-based adaptation and information access. A direct wire transmitted previously withheld target bits as accurately as the adaptive controller. Comparison with autonomous cell sorting shows how the observation scale can change the behavioral evidence without changing the mechanism. We conclude that a successful information test can demonstrate access to a channel without identifying agency.
+A wire can transmit an unfamiliar fact. Can a controller decide when the fact is worth seeking, choose a reliable source and change its strategy when that source becomes misleading? We propose a selective investigation test in which reports and verification cost points. Across 64 simulated environments, a controller that updated its source estimates earned 0.799 points per trial, compared with 0.749 without inquiry and 0.708 when its purchases were shuffled in time. After a hidden reversal, its use of the reliable source rose from 33.0\% to 90.1\% of purchases. The price rule and verification rule were programmed; the controller learned which source to use. An autonomous sorting application shows why these distinctions matter: an always-read comparator with access to exact information earned more than the learner. We offer a test of specific goal-directed capabilities, not a binary verdict on agency.
 
-\heading{1. The question behind the lamps}
-Four Lights asks observers to identify a recorded human, a repeating program, a pseudorandom program and a quantum-derived source from visible signals \cite{lights}. These describe implementations, not mutually exclusive ontological kinds. A human recording can be played by a program. A deterministic controller can read a noisy sensor. A buffered quantum stream can be copied exactly. No local light in this experiment tests nonlocal signaling or a Bell inequality.
+\heading{1. What observation cannot establish}
+In the Dietz--Fields Four Lights thought experiment \cite{lights}, an observer tries to identify a human, a repeating program, a pseudorandom program and a quantum-derived channel. Dietz proposes looking for independently verifiable information unknown to the receiver. Fields asks what one could infer from local outcomes on one half of an entangled pair. Those outcomes alone cannot convey a remote choice; a Bell test requires comparing both sides' records. Source identity, novelty to the observer and purposeful investigation by the source are different questions.
 
-The Dietz--Fields conjecture motivates a distinction between three questions. Can we identify a source from a specified menu? Can we rule out all deterministic alternatives? Can we show that a system uses an external fact to achieve a goal? A positive answer to the first or third does not entail a positive answer to the second. We use ``agency test'' for a battery probing these distinctions, not a validated measure of consciousness or intentionality.
+Consider a lamp that correctly announces which of two boxes contains a token. If a sensor supplies the answer, a wire suffices. If the lamp must decide whether to pay for an observation, the observer can now test a choice. If the previously reliable sensor fails, the observer can ask whether past outcomes change the next choice. The intervention turns a question about a signal into one about a policy.
 
-\heading{2. An exact finite-observation limit}
-For any $x\in\{0,1\}^n$ and bit $b$, construct a unary Moore machine \cite{moore} with states $0,\ldots,n$, starting at zero. It emits before advancing. Define
+\textbf{Working criterion.} We test whether a system selectively obtains and uses information through interaction to improve performance on an externally specified goal, and whether it revises that behavior when contingencies change. We distinguish the ability to act selectively from the ability to learn the selection rule. A simple algorithm can exhibit either. Neither entails subjective experience, autonomous goal formation or a particular physical substrate.
+
+\newpage
+\heading{2. The selective investigation test}
+A fair hidden bit $Y$ sets the correct answer each trial. The controller receives a free cue $C$ with $P(C=Y)=0.75$. It sees a posted price, independently drawn with equal probability from 0.04 and 0.28 points. It can now stop or choose one of two sources. Initially, a fair draw assigns one source 90\% accuracy and the other 50\%. Their roles switch without announcement after trial 256 of 512. Errors are independent conditional on the target and source roles. The controller does not see the source outputs before choosing.
+
+After reading a report, the controller can stop or pay 0.20 for an exact check. It then submits a binary answer and receives correctness feedback. We pay one point for a correct answer and subtract both actual costs. If $q$ indicates a purchase, $v$ a check, $p$ the price and $a$ the answer, then
 \[
- T(i)=\min(i+1,n),\qquad O(i)=\begin{cases}x_i&i<n,\\ b&i=n.\end{cases}
+ U=\mathbf{1}\{a=Y\}-pq-0.20v,\qquad V_{\rm acq}=E[U_{\rm policy}-U_{\rm no\ inquiry}].
 \]
-By induction the state at tick $t\le n$ is $t$. Thus the first $n$ outputs equal $x$. Choosing $b=0$ and $b=1$ gives different next outputs, even for the empty prefix. The construction uses the observed data; it is not an advance predictor.
+The baseline answers with the free cue. This contrast evaluates the entire policy under the stated prices. It is not the intrinsic worth of a bit. A policy can achieve high accuracy while losing points through unnecessary inspection.
+
+\heading{3. Four claims and their controls}
+\textbf{Selection.} Vary the posted price with the same observations and internal state. Compare net return against never asking, always asking A, and always buying from a randomly selected source. The two unconditional buyers use the purchased answer without verification.
+
+\textbf{Timing.} Shuffle the learner's source and check decisions together within each half. This yoked control buys exactly the same number of reports from each source and the same number of checks, but uses the current trial's answers. Shuffling breaks alignment with price and disagreement together. It is a retrospective comparison, not an online competitor.
+
+\textbf{Verification.} Disable the exact check while preserving the learner's source choices. Compare both accuracy and net return. A second probe flips the report with the free cue fixed, separating a change of checking behavior from a change of final answer.
+
+\textbf{Adaptation.} Compare the fraction of purchases directed to the reliable source in the first and last 64 trials following reversal. A fixed source rule faces the same prices and feedback. An informed reference knows the useful source but not the hidden bit. It provides a comparison, not a proof of optimality.
 
 \newpage
-\heading{3. What the proof does and does not say}
-The order of quantifiers matters: for every finite record there exists a matching machine. We did not find one fixed machine matching every record. Restrictions on state budget, prior probabilities or permitted inputs can still support useful inference. A replay may be much less plausible than a compact generative model. Lean 4.19.0 checked both \texttt{finiteReplay} and \texttt{unknownNext} before empirical sampling, with no admitted lemmas. The proofs and prospective protocol are pinned in Morpholib \cite{protocol}; this was not an independent registry submission.
+\heading{4. What the controllers know}
+The learner, fixed-source policy and informed reference buy only below 0.15. They check when the purchased report disagrees with the free cue; otherwise they accept the report. They use the exact answer if checked. The threshold is the difference between 90\% and 75\% accuracy before considering verification. We supplied both rules rather than fitting them. With the reliable source, disagreement has probability $0.75(0.10)+0.25(0.90)=0.30$. Conditional on disagreement, the report is wrong with probability $0.075/0.30=0.25$, so a 0.20 check has positive expected value then. The resulting expected net return at price $p$ is $1-0.25(0.10)-0.20(0.30)-p=0.915-p$. This beats the free cue at the low price but not the high one.
 
-\heading{4. Passive observation: a signal pilot}
-We made two labeled requests per source to the public Four Lights API \cite{lights}. Each returned 120 seconds of changes on a 200 ms clock. We took the most recent light state at each of 600 ticks. The physical-source responses identified ANU and Quantis-backed public entropy respectively. We did not independently verify their origin. Neither a live human nor an interactive quantum device was tested.
+The learner stores the last 20 purchased outcomes per source. With $h$ hits in $m$ observations its score is $(h+1)/(m+2)$. It chooses the higher score, breaking ties in favor of A, except on 10\% of purchase opportunities when it samples uniformly. Binary correctness reveals the right answer after acting, even without a check. The learner knows neither the assignment nor the reversal time. It need not infer a new objective. The fixed policy always selects A when buying.
 
-We added two seeded traces each from four models: a swap indicator for 48 local Bubble cells, the center of a 101-cell Rule 30 ring, a fixed cue tracker, and a reward-updated table. The latter two saw the same fair cue pairs with a switch from copying the first cue to XOR halfway through. Synthetic ticks have no implied physical duration. Each trace was also sampled at strides two and four. All 48 source/replicate/stride combinations agreed bit-for-bit with deterministic replays.
-
-For each string we measured marginal Shannon entropy $H$, one-step conditional entropy $H_1=H(X_{t+1}\mid X_t)$, adjacent mutual information $I$, and LZ76 phrase count multiplied by $\log_2(n)/n$ \cite{lz}. We allow overlapping copies and count a final incomplete phrase. $H_1$ is not the full entropy rate. In particular, the repeating 11-bit program has asymptotic entropy rate zero despite $H_1$ near one. The finite LZ statistic need not lie below one.
-
-\begin{center}\small
-\begin{tabular}{lrrrr}\toprule
-First sample, 600 ticks & $H$ & $H_1$ & $I$ & scaled LZ\\\midrule
-Human recording & .966 & .516 & .451 & .431\\
-Repeating program & .994 & .987 & .006 & .077\\
-Pseudorandom &1.000&1.000&.000&1.107\\
-Quantum channel (ANU)&.999&.998&.001&1.092\\
-Bubble swaps&.895&.894&.002&.969\\
-Rule 30&1.000&.998&.002&1.077\\
-Fixed tracker&1.000&1.000&.000&1.123\\
-Adaptive table&.999&.999&.000&1.107\\\bottomrule
-\end{tabular}\par Table 1. Entropies and information in bits. Rounding can hide small differences.\end{center}
-
-\newpage
-\heading{5. Recognition is not source identification}
-For each stride, we classified each second sample by the closest first sample in unweighted Euclidean distance on the four features. Labels were assigned independently, without a one-of-each constraint. No distances tied. These are illustrative counts, not estimates of population accuracy.
-\begin{center}\small
-\begin{tabular}{lrrr}\toprule
-Reference set & 200 ms & 400 ms & 800 ms\\\midrule
-API sources only & 2/4 & 3/4 & 3/4\\
-API plus four models & 3/8 & 4/8 & 2/8\\\bottomrule
-\end{tabular}\par Table 2. Correct query labels. Synthetic series use the corresponding tick strides.\end{center}
-At 200 ms, the API-only classifier matched the deterministic cycle and human recording but exchanged the pseudorandom and quantum labels. At 400 ms it called both irregular sources quantum; at 800 ms it called both pseudorandom. Reducing sampling frequency also reduced record length. These numbers cannot isolate the two effects or establish indistinguishability in distribution.
-
-The human training and query strings matched on all 600 bits. This was the only exact cross-replicate duplicate at full resolution. Excluding the human query leaves one correct answer among three at 200 ms with the original reference set. We therefore have no independent evidence of generalization to a new human trace. A larger test should partition recordings by person and entropy batches by provenance before training.
-
-\heading{6. Intervening on a simulated controller}
-We separately ran four policies on 64 matched pseudorandom seeds. Each seed provided 512 fair cue pairs $(x,z)$ in four 128-trial blocks. The correct output was $x$, then $x$ with disturbance probes, then $1-x$, then $x\oplus z$. Policies received no block label. This fixed order tests within-sequence adjustment, not order-independent generalization.
-
-The fixed policy corrects the binary actuator toward $x$; the command simplifies to copying $x$. The adaptive table initially predicts $x$ for each pair. After an incorrect answer it flips that entry. Correctness feedback and a binary output reveal the right answer for that pair. A random baseline draws independent bits. A replay baseline uses a prerecorded identity response to an independent cue stream, matching the marginal distribution but not the present cues.
-
-On fair-coin disturbance trials we flipped the actuator after the command. Restoration asks whether a previously correct output returns to target in one extra action with both cues held fixed. We average each seed's conditional rate. Replay and random probes read the next tape position without advancing the main trial clock. Probes therefore are not independent trials. The programmed command can overwrite the disturbance; successful restoration need not imply that the controller detected it.
-
-\newpage
-\heading{7. What the interventions reveal}
-\begin{center}\small
-\begin{tabular}{lrrrrr}\toprule
-Policy & Identity & Restore & Inverted & XOR & XOR transfer\\\midrule
-Fixed tracker &1.000&1.000&.000&.489&.989\\
-Adaptive table&1.000&1.000&1.000&1.000&.930\\
-Random&.497&.509&.499&.504&.037\\
-Replay&.498&.494&.505&.488&.031\\\bottomrule
-\end{tabular}\par Table 3. Last 64 trials per goal, conditional restoration across the disturbance block, and full-block XOR transfer in bits. Values average 64 seeds.\end{center}
-We resampled matched seed indices 10,000 times for marginal 95\% percentile intervals. No multiple-testing correction was applied. Fixed minus replay restoration was .506 [.484, .528]. The initial identity task cannot separate fixed and adaptive policies. After inversion, adaptive accuracy averaged .751 in the first 16 trials and 1.000 in the last 64. For the previously unseen XOR mapping, those values were .875 and 1.000. The late adaptive advantage over fixed was .511 [.496, .525]. This is rapid relearning of four entries, not zero-shot reasoning.
-
-\textbf{Counterfactual responses.} We changed one input at a time with the same policy memory and random draw, without updating the table during probes. In the XOR block the adaptive action changed on 98.6\% of first-cue flips and 97.3\% of second-cue flips. The fixed action changed on 100\% and 0\% respectively. A policy can be highly responsive yet ignore the relevant second input.
-
-\textbf{Information flow.} With cue $U_t=(x_t,z_t)$ arriving before action $A_t$, the one-step transfer statistic is the empirical conditional mutual information $I(U_t;A_t\mid A_{t-1})$ \cite{te}. We omit the first trial per block. Finite counts bias the plug-in estimate upward. The fixed tracker transmitted more by this measure on XOR than the adaptive system despite much lower accuracy. High transfer alone need not indicate appropriate use of information.
-
-\heading{8. New information versus a new capability}
-In a separate reset, each seed generated 256 withheld target bits. A sensor supplied either the actual bit or an independent sham bit. A direct wire had no memory or reward rule. It simply returned the sensor input. Wire, fixed tracker and adaptive table each scored 100\% with access, averaging .9975 bits of target--output mutual information. With sham input they scored 49.56\%, 49.56\% and 49.63\%. The wire's paired advantage was .504 [.498, .511]. Random and replay stayed near chance in both conditions.
-
-The sensor delivered the answer. This test establishes access, not discovery. Previously unknown means withheld from the controller before sensing, not a fact independently discovered about the world. A stronger test would require reconstructing a hidden rule from partial observations and evaluating predictions on held-out cases without feedback.
-
-\newpage
-\heading{9. A causal-scale control}
-We calculated normalized effectiveness on four exact transition systems, not on the downloaded recordings. The microstate is the pair (output, cue); intervene uniformly on all four possibilities, then refresh the next cue independently. The next output is constant zero, the previous output, an independent fair bit, or the current cue. At each scale use $CP=I(S;S')/\log_2|S|$ under uniform interventions \cite{hoel}. For a projection, average transitions uniformly over hidden input states and sum over hidden outputs. Report $\Delta CP=CP_{\mathrm{macro}}-CP_{\mathrm{micro}}$.
+\heading{5. Validation against known policies}
+We committed the design and directional predictions before the selective investigation trials \cite{design}. Each of 64 seeds supplies the same 512 cases to all eight policies, including unobserved potential reports. The unit of replication is the seed, not the individual decision. Intervals below are marginal 95\% percentile intervals from 10,000 matched seed resamples, without a multiplicity correction.
 
 \begin{center}\small
 \begin{tabular}{lrrr}\toprule
-Rule & Micro $CP$ & $\Delta CP$ output only & $\Delta CP$ cue only\\\midrule
-Constant or random &0&0&0\\
-Hold previous output &.5&+.5&$-.5$\\
-Copy cue &.5&$-.5$&$-.5$\\\bottomrule
-\end{tabular}\par Table 4. Exact intervention values for the specified state descriptions.\end{center}
-Keeping a bit unchanged earns a positive difference under the output projection. Perfect tracking earns a negative one: the cue that determines the next output is lost when projecting to output alone. This comparison does not rank agents. It shows how a choice of state can reward persistence over useful tracking.
-
-\textbf{A check against autonomous sorting.} The same distinction arises when the observer chooses which events count as time steps. For a six-cell Bubble array, the exact one-activation calculation in \emph{The Cost of Agency} \cite{cost} gives $\Delta CP=-0.061$ for the inversion-count projection when idle attempts count, but $+0.119$ after conditioning on a successful swap (retaining a self-loop when none is possible). Every successful adjacent inversion swap reduces the inversion count by one. Conditioning thus removes the uncertainty about waiting, making the next count predictable. A positive value here does not show that a cell represents a future sorted state.
-
-This is a different intervention from Table 4. The sorting calculation changes which transitions are retained; the lamp calculation changes which state variables are retained. Neither uses the observational entropy of a recorded lamp to estimate a causal effect. A claim about agency based on a sign change must therefore specify the state, clock and interventions before interpreting that sign.
-
-\newpage
-\heading{10. What other agency tests actually test}
-\textbf{Imitation and goal-directed action.} Turing's imitation game lets an interrogator choose questions in response to answers \cite{turing}. A passive lamp observer cannot do that. Even a perfect Four Lights score would identify four assigned labels, not establish that the sources could answer an unforeseen question. In instrumental learning, outcome devaluation changes the value of what an action earns, whereas contingency degradation changes how much the action matters to obtaining it \cite{instrumental}. Our reward reversal changes which bit earns credit. It tests relearning under feedback, not whether an observer can devalue a specific outcome and elicit an immediate change in action without retraining.
-
-\textbf{Autonomous cell sorting.} Levin proposes testing competencies in diverse embodiments \cite{tame,ingress}. Zhang, Goldstein and Levin \cite{zhang} ask whether sorting cells tolerate defects, accept transient setbacks and cluster by algorithm without reading one another's type. The unit of observation matters. Consider the adjacent swap $[3,4,1,2]\to[3,1,4,2]$. Adjacent descents rise from one to two, yet the total number of inverted pairs falls from four to three. A move can look like a sacrifice on one measure and an immediate gain on another. Neither observation alone establishes foresight.
-
-\emph{Evaluating Platonic Agency in Autonomous Cell-Sorting Algorithms} \cite{eval} found 12 of 14 benchmarks within a descriptive 4\% tolerance. Bubble delayed gratification with three freezes (0.496 versus 0.37) and the Figure 9 hierarchy result fell outside it. A frozen cell in the original code cannot initiate a swap but can be displaced. An immovable barrier is a different intervention. Likewise, checking a freeze flag is not the same as detecting and repairing a failed exchange. Our Bubble lamp records only whether a swap occurred; it does not encode the two errors above, the cells' types or their goals. Its recognizability in Table 2 cannot validate those competencies.
-
-\textbf{What does communication cost?} In two comments, \texttt{micseydel} asked about ``free compute'' and actor models, then flagged distant access in Selection and Merge \cite{actor}. The apparent locality of Insertion needs a qualification: a one-place move can depend on the entire prefix. Merge was not tested. In \emph{The Cost of Agency} \cite{cost}, relaying Selection through neighbors preserved the committed trajectory under a serial schedule. For 48 distinct unfrozen keys, it used 20.28 times the mean direct message count. Scoring those same routed runs after each adjacent exchange rather than each completed transposition changed mean delayed gratification from 3.672 to 0.024. This is a cost for one implementation, not a universal bound. Four Lights similarly changes what the observer sees by resampling, but also shortens the record. The two comparisons are analogous, not identical experiments.
+Policy & Accuracy & Net points & Difference from no inquiry\\\midrule
+No inquiry & .749 & .749 & .000\\
+Always buy A & .701 & .541 & $-.208$\\
+Always buy a random source & .698 & .538 & $-.210$\\
+Shuffled purchases & .822 & .708 & $-.040$\\
+Learner without checks & .789 & .769 & $+.021$\\
+Fixed source A, selective & .836 & .777 & $+.028$\\
+Updating learner & .852 & .799 & $+.050$\\
+Informed reference & .861 & .812 & $+.063$\\\bottomrule
+\end{tabular}\par Table 1. Means over all trials, including exploration and both source assignments. Differences calculated before rounding.\end{center}
+The shuffled policy answered more accurately than no inquiry but earned fewer points. Equal purchase counts do not equate the cost or usefulness of those purchases. The reference's mean is close to its analytic expectation $(0.875+0.75)/2=0.8125$.
 
 \newpage
-\heading{11. Responses to the discussion}
-\textbf{What would distinguish a rival explanation?} Nathan Sweet's response to the Platonic agency debate \cite{audit,sweet,tests,critique} asks what would make a proposed cause necessary rather than merely compatible with observed behavior. His October revision withdrew the duplicate-key stability explanation \cite{revision}. We do not treat that explanation as his current position. Zhang and colleagues themselves proposed differences in sorting efficiency as a possible mechanism for clustering \cite{zhang}. Comparing algorithms at matched movement rates would test that account more directly than measuring a peak alone.
+\heading{6. What changed when the environment changed?}
+The learner bought on 49.9\% of trials and verified on 16.7\% of all trials. Its mean net advantage was 0.050 points over no inquiry [0.047, 0.053], 0.091 over shuffled timing [0.086, 0.095] and 0.022 over fixed selective A [0.020, 0.025]. Compared with the matched learner without checks, verification added 6.3 percentage points of accuracy [5.9, 6.8] and 0.030 net points [0.026, 0.034]. These gains are conditional on the specified prices and a perfectly reliable check.
 
-The reruns archived by Sweet \cite{reruns} also motivate an explicit comparison baseline. In a balanced random ordering of two cell types, each of $n-1$ edges matches with probability $(n/2-1)/(n-1)$. Dividing the expected match count by $n$ gives $1/2-1/n$, or $39/80$ for 80 cells. That is a fixed-time expectation, not the expected maximum over a trajectory. Four Lights has its own baseline problem: a second copy of a human recording tests recognition, not generalization to a different human. Neither comparison is repaired by simply collecting more observations of the same trace.
+\textbf{Programmed sensitivity.} For each of 512 histories in seed zero we compared both prices, holding the exploration draw fixed. The purchase changed every time. At the low price, flipping the report with the cue fixed changed the verification decision every time, yet changed the final answer on only 125 trials. When the cue is correct, agreement and an exact check after disagreement lead to the same answer. Counting changes of action alone would miss the intervening inquiry. These probes verify the policy specification, not learned preferences.
 
-\textbf{What was unknown, and to whom?} In the published Four Lights exchange \cite{lights}, Dietz proposes looking for independently verifiable information previously unknown to the receiver. A sleep-like rhythm may hint at a person; a message that predicts an external event could be checked. But the direct wire in Section 8 shows why novelty to the receiver does not establish acquisition by the sender. Fields adds a lamp driven by local measurements on one half of an entangled pair. A remote choice cannot transmit a message through those local outcomes alone. Testing a Bell inequality requires comparing both sides' settings and outcomes. Our buffered entropy samples supply neither that comparison nor a test of entanglement.
+\textbf{Learned source choice.} In the first 64 trials after reversal, the learner selected the now reliable source on 33.0\% of purchases. In the last 64, the share was 90.1\%. The paired increase was 57.0 percentage points [50.2, 63.8]. Fractions are computed within each seed before averaging. Immediate performance below chance reflects persistence of the old preference. The learner never receives a change-point indicator.
 
-\textbf{A test of acquisition, not just transmission.} Suppose a hidden target is placed in one of two boxes. A controller can spend a token to query a sensor before choosing a box. Randomly vary the sensor's reliability and the cost of asking. Compare with an always-query rule, a never-query rule and a replay receiving the same number of answers at unrelated times. Selective querying when the expected benefit exceeds the cost would show sensitivity to the value of information. A programmed policy could also pass. This is a proposed experiment, not a result of the present study. Similarly, the suggestion to investigate plant signals \cite{lights} raises a distinction between detecting a response and decoding a message.
+\textbf{Exploratory control.} After examining those results we stopped updating the source estimates at the reversal, retaining the learned state and using the same exploration draws, prices and verification rule. Over the entire second half, the frozen and updating policies chose the useful channel on 5.0\% and 71.6\% of purchases respectively. Updating increased mean net return from 0.746 to 0.793. The contrast isolates the value of continuing to revise estimates under this particular reversal. It was not part of the prospective protocol.
 
-\heading{12. Conclusion}
-A finite lamp record cannot rule out deterministic replay without constraints on the alternatives. Interventions support narrower claims: a policy depends on a cue, restores a target, or adjusts after feedback. Each claim needs its own control. The wire is a counterexample to equating transmission of new, verifiable information with agency; the adaptive table is a counterexample to requiring a complex mechanism for short-task flexibility. Neither result rules out agency in a particular system.
+\heading{7. How to interpret a positive result}
+A positive return establishes an advantage over a specified baseline. The shuffled control asks whether placement of inspections matters; the no-check comparison isolates verification; the reversal tests responsiveness to history. A controller can succeed on one and fail another. We report that profile rather than adding the measures into a single agency score. A hard-coded controller with advance knowledge of the switch could mimic improvement. Withholding change times and varying them across future tests would make that rival explanation harder to sustain.
+
+\newpage
+\heading{8. Application: an autonomous sorting decision}
+Zhang, Goldstein and Levin studied defect tolerance, temporary setbacks and clustering in autonomous sorting arrays \cite{zhang}. Our question is narrower. When a cell must decide whether to exchange places with a neighbor, is learning which information to buy advantageous? We drew two distinct keys from 0 through 47 in random order. The hidden bit is one if the left key exceeds the right. A correct decision leaves the pair in ascending order. Sixty-four new seeds supply 512 pairs each, with the same reliability reversal and costs as the lamp task.
+
+We activated the left Bubble actor toward its right neighbor in Morpholib \cite{cost}. It reads the neighbor exactly, charging the posted price for the read. We separately scored a modified comparator using the learner's noisy channels and a comparator using only the free cue. We charged for information, not the exchange. The exact comparator has a better interface; this is deliberately not an equal-access contest.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Comparator & Purchases/trial & Correctly ordered & Net points\\\midrule
+Free cue only & .000 & .746 & .746\\
+Selective learner & .502 & .855 & .801\\
+Exact Bubble read & 1.000 & 1.000 & .840\\\bottomrule
+\end{tabular}\par Table 2. Independent pair decisions, not whole-array sorting runs.\end{center}
+The learner gained 0.055 points [0.053, 0.058] over the free cue but lost 0.039 [0.036, 0.042] relative to the exact reader. If observation quality differs, a simple compulsory action can outperform a flexible policy. The sorting application tests a mapping of the same binary decision, not generalization to an unrelated task or evidence that unmodified sorting cells learn to investigate.
+
+\textbf{Why not score the trajectory alone?} A swap from $[3,4,1,2]$ to $[3,1,4,2]$ raises adjacent descents from one to two while reducing total inverted pairs from four to three. Apparent sacrifice depends on the measure. An audit of autonomous sorting \cite{eval} found 12 of 14 benchmarks within a descriptive 4\% tolerance, with exceptions for delayed gratification and a hierarchy result. In response to questions about actor models and ``free compute'' \cite{actor}, a locality experiment \cite{cost} found that routing Selection through neighbors for 48 distinct unfrozen keys used 20.28 times the mean direct message count. Scoring identical routed runs at completed versus elementary swaps yielded 3.672 versus 0.024 mean delayed gratification. Here the investigator instead specifies a payoff, prices and a decision boundary before examining behavior.
+
+\newpage
+\heading{9. Other tests and rival explanations}
+Turing's imitation game \cite{turing} allows adaptive questions. Instrumental learning tests distinguish changing an outcome's value from changing the contingency between action and outcome \cite{instrumental}. Here the objective stays fixed. We vary the cost and reliability of evidence, not the value of a particular reward. In a separate binary reward-reversal control \cite{protocol}, a fixed tracker and an adaptive table both restored disturbed correct outputs on every tested opportunity. Only the table achieved perfect late performance after reversal. It could learn each of four cue pairs directly from feedback; this is not zero-shot reasoning.
+
+Levin's proposal to test competencies across diverse embodiments \cite{tame,ingress} motivates substrate-neutral interventions. In the debate over sorting \cite{audit,sweet,tests,critique}, Sweet asks which observations require a proposed explanation rather than merely allowing it. His revised discussion withdrew the duplicate-key stability account \cite{revision}. The reruns \cite{reruns} illustrate the importance of specifying the implementation: passive frozen cells can still be moved by active neighbors. A behavior must be compared with controls that have the same opportunities. An explicit access difference, as in Table 2, must be interpreted separately from policy quality.
+
+\textbf{Why passive controls remain useful.} For any $n$-bit record, a Moore machine \cite{moore} with states $0,\ldots,n$ can emit the recorded bit at each state before advancing by one, then remain at $n$ emitting either constant. Two machines can therefore match the prefix and disagree next. The accompanying Lean proofs \cite{protocol} cover that construction, not the simulations. They do not preclude statistical discrimination under restricted alternatives.
+
+In our Four Lights pilot \cite{lights,protocol}, two 600-tick human samples were identical. At 200 ms a nearest-reference classifier using entropy, one-step conditional entropy, adjacent mutual information and LZ complexity \cite{lz} exchanged the pseudorandom and quantum labels. A wire copied sensor-supplied targets perfectly. Conditional information transfer \cite{te} and normalized causal effectiveness \cite{hoel} are useful descriptions, but neither asks whether a controller selected an observation worth its cost. The archive keeps these pilot tests distinct from the new intervention data.
+
+\heading{10. Limits and conclusion}
+This instrument detects profitable, selective investigation and a learned change of source in known programs. We built in the option to check, the exploration schedule and the price rule. We did not test whether a system invents a query, learns an unfamiliar cost structure or forms its own goal. A stronger validation would hide randomly varying reversal times, include unreliable verification and evaluate new costs without feedback. Until then, the defensible inference is specific: this controller learned where to look, not when information was worth buying.
 
 \newpage
 \heading{Records and acknowledgments}
 \url{https://github.com/fractastical/morpholib/tree/main/agency-test}\\
 Corrections: \url{https://github.com/fractastical/morpholib/issues}.
 
-The name credits Joel Dietz and Chris Fields for the thought experiment and discussion, not joint authorship or endorsement of this study. We acknowledge the Four Lights contributors and entropy providers. AI tools assisted with code, proofs, analysis and drafting.
+Joel Dietz and Chris Fields developed the Four Lights thought experiment. This attribution does not imply joint authorship or endorsement of this study. We acknowledge the Four Lights contributors and entropy providers. AI tools assisted with code, proofs, analysis and drafting.
 
 {\small\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{design} J. Dietz. \href{https://github.com/fractastical/morpholib/blob/0930838e10b3febd1373ef857465e40fd456b0e1/agency-test/Acquisition.md}{Selective investigation: prospective protocol}. Morpholib, revision \texttt{0930838e} (2026).
 \bibitem{lights} J. Dietz and C. Fields. \href{https://bioelectricity.net/great-debates\#four-lights}{Four Lights: Dietz--Fields Agency Test}. Bioelectricity.net, \href{https://bioelectricity.net/api/openapi.yaml}{signal interface}, accessed 20 December 2026.
 \bibitem{moore} E. F. Moore. Gedanken-experiments on sequential machines. In \emph{Automata Studies}, 129--153 (1956).
 \bibitem{protocol} J. Dietz. \href{https://github.com/fractastical/morpholib/tree/927cd4f36ab9a2c8f09c1ac6412820e445831a04/agency-test}{Prospective analysis plan and Lean proofs}. Morpholib, revision \texttt{927cd4f3} (2026).

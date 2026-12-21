@@ -1,4 +1,14 @@
-# The Dietz–Fields Agency Test
+# Towards an Operational Test of Agency
+
+[Paper](Dietz-Fields.pdf) · [Selective investigation protocol](https://github.com/fractastical/morpholib/blob/0930838e10b3febd1373ef857465e40fd456b0e1/agency-test/Acquisition.md) · [Paired results](effects.csv)
+
+Can a system learn which source is worth consulting? Offer a free cue, two priced sources and optional verification. Reverse their reliability without warning. Test source choice, verification and net value separately. The experiment validates behavioral contrasts in known programs, not an agency detector for arbitrary systems. Four Lights motivates the problem; the autonomous sorting comparator is one application.
+
+## Primary experiment
+
+Run `python3 investigate.py` then `python3 test_investigate.py` in this directory with NumPy installed (see below). No live API is used. `investigation.csv` has 64 seeds per policy and task, `effects.csv` gives means, matched differences and percentile intervals, `investigation-trace.csv` gives the first lamp seed. Prices in traces are hundredths of one point. Channel 0 is A, 1 is B, blank is no inquiry; code 2 denotes an exact Bubble read, not a noisy source. Early and late are fractions of purchases on trials 257–320 and 449–512 that used the useful source. Undefined rates are blank. Costs apply to reads and checks, not movements. The test harness reconstructs the hidden bit from correctness only after a choice. The informed reference receives the reliable channel index, never the target bit before purchase. `probes.csv` toggles price and flips the report with history fixed. `frozen.csv` is an exploratory post-reversal comparison, produced by the test script: mean net return and useful-channel fraction over the second half with and without continuing updates. This control was not in the prospective design. Simulation seeds use offsets 100000 (lamp), 200000 (sorting) and 300000 (shuffling); paired bootstrap generator seed 158.
+
+## Supplementary pilot: Dietz–Fields Four Lights
 
 [Study PDF](Dietz-Fields.pdf) · [Four Lights](https://bioelectricity.net/great-debates#four-lights) · [Frozen protocol and Lean proofs](https://github.com/fractastical/morpholib/tree/927cd4f36ab9a2c8f09c1ac6412820e445831a04/agency-test)
 
@@ -15,6 +25,8 @@ python3 passive.py
 python3 active.py
 python3 causal.py
 python3 checks.py
+python3 investigate.py
+python3 test_investigate.py
 sha256sum -c SHA256SUMS
 tectonic Dietz-Fields.tex # optional, fixed manuscript; PDF metadata can vary
 ```
