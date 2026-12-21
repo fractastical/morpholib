@@ -32,28 +32,37 @@ jobs:
     name: Zero-Conflict Isolation, Lean 4 & Nanopub Gate
     runs-on: ubuntu-latest
     steps:
+      - name: Problem-Fixer repairs use their own gate
+        if: startsWith(github.event.pull_request.title, 'Problem-Fixer')
+        run: echo "Problem-Fixer PRs edit existing dataset files and are checked by the Problem-Fixer PR Gate."
+
       - name: Checkout PR branch with full history
+        if: ${{ !startsWith(github.event.pull_request.title, 'Problem-Fixer') }}
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Set up Python 3.12
+        if: ${{ !startsWith(github.event.pull_request.title, 'Problem-Fixer') }}
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install Python dependencies
+        if: ${{ !startsWith(github.event.pull_request.title, 'Problem-Fixer') }}
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install rdflib pyyaml
 
       - name: Install Lean 4 via elan
+        if: ${{ !startsWith(github.event.pull_request.title, 'Problem-Fixer') }}
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:stable
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Verify Zero-Conflict File Isolation & Loop Artifacts
+        if: ${{ !startsWith(github.event.pull_request.title, 'Problem-Fixer') }}
         run: |
           git fetch origin main:refs/remotes/origin/main
           NEW_SCRIPT=$(git diff --name-only --diff-filter=A origin/main...HEAD | grep -E '^[0-9]{4}-.*\.py$' | head -n 1 || true)
