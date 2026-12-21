@@ -71,16 +71,23 @@ theorem interp_similarity_equivariant (k a b c d : Int) :
 theorem interp_no_fold (k a1 a2 b1 b2 : Int) (hk0 : 0 ≤ k) (hk4 : k ≤ 4)
     (ha : a1 < a2) (hb : b1 < b2) :
     interp4 k a1 b1 < interp4 k a2 b2 := by
+  have hdiff : 0 < a2 - a1 := by omega
+  have hbdiff : 0 < b2 - b1 := by omega
+  have h4k : 0 ≤ 4 - k := by omega
   have hpos : 0 < (4 - k) * (a2 - a1) + k * (b2 - b1) := by
     rcases Int.lt_or_le 0 k with hkpos | hkz
-    · have : 0 < k * (b2 - b1) := Int.mul_pos hkpos (by omega)
-      omega
+    · have hkb : 0 < k * (b2 - b1) := Int.mul_pos hkpos hbdiff
+      have hrest : 0 ≤ (4 - k) * (a2 - a1) := Int.mul_nonneg h4k (Int.le_of_lt hdiff)
+      have hlt : (4 - k) * (a2 - a1) + 0 < (4 - k) * (a2 - a1) + k * (b2 - b1) :=
+        Int.add_lt_add_left hkb _
+      have hle : 0 ≤ (4 - k) * (a2 - a1) + 0 := by simpa using hrest
+      exact Int.lt_of_le_of_lt hle hlt
     · have hk : k = 0 := by omega
       subst hk
-      have : 0 < (4 - 0) * (a2 - a1) := Int.mul_pos (by decide) (by omega)
-      omega
+      have : 0 < (4 : Int) * (a2 - a1) := Int.mul_pos (by decide) hdiff
+      simpa using this
   have hexp : interp4 k a2 b2 - interp4 k a1 b1 = (4 - k) * (a2 - a1) + k * (b2 - b1) := by
-    simp only [interp4, Int.mul_sub]
+    simp only [interp4, Int.mul_sub, Int.sub_mul]
     omega
   omega
 
@@ -98,18 +105,23 @@ theorem best_fit_stage_sound (k Ax Ay Bx By Dx Dy : Int)
     (hx : 4 * Dx = interp4 k Ax Bx) (hy : 4 * Dy = interp4 k Ay By) :
     4 * ((Dx - Ax) * (Bx - Ax) + (Dy - Ay) * (By - Ay)) =
       k * ((Bx - Ax) * (Bx - Ax) + (By - Ay) * (By - Ay)) := by
-  have ex : 4 * (Dx - Ax) = k * (Bx - Ax) := by
-    simp only [interp4, Int.sub_mul] at hx
-    omega
-  have ey : 4 * (Dy - Ay) = k * (By - Ay) := by
-    simp only [interp4, Int.sub_mul] at hy
-    omega
-  have : 4 * ((Dx - Ax) * (Bx - Ax) + (Dy - Ay) * (By - Ay)) =
-      (4 * (Dx - Ax)) * (Bx - Ax) + (4 * (Dy - Ay)) * (By - Ay) := by ring
-  rw [this, ex, ey]
-  have h : k * (Bx - Ax) * (Bx - Ax) + k * (By - Ay) * (By - Ay) =
-      k * ((Bx - Ax) * (Bx - Ax) + (By - Ay) * (By - Ay)) := by ring
-  rw [h]
+  have stage (a b d : Int) (h : 4 * d = interp4 k a b) : 4 * (d - a) = k * (b - a) := by
+    have h' : 4 * d = (4 - k) * a + k * b := by simpa [interp4] using h
+    have expand : (4 - k) * a + k * b = 4 * a + (k * b - k * a) := by
+      rw [Int.sub_mul]
+      omega
+    have factor : k * b - k * a = k * (b - a) := by rw [← Int.mul_sub]
+    have summed : 4 * d = 4 * a + k * (b - a) := by rw [h', expand, factor]
+    have subbed : 4 * d - 4 * a = k * (b - a) := by omega
+    rw [Int.mul_sub]
+    exact subbed
+  have ex : 4 * (Dx - Ax) = k * (Bx - Ax) := stage Ax Bx Dx hx
+  have ey : 4 * (Dy - Ay) = k * (By - Ay) := stage Ay By Dy hy
+  have distrib :
+      4 * ((Dx - Ax) * (Bx - Ax) + (Dy - Ay) * (By - Ay)) =
+        (4 * (Dx - Ax)) * (Bx - Ax) + (4 * (Dy - Ay)) * (By - Ay) := by
+    rw [Int.mul_add, ← Int.mul_assoc, ← Int.mul_assoc]
+  rw [distrib, ex, ey, Int.mul_assoc, Int.mul_assoc, ← Int.mul_add]
 
 -- ============================================================================
 -- Theorem 5 (E5): affine interpolation preserves area under pure shear and stays
@@ -121,7 +133,11 @@ theorem affine_interp_det_endpoints (a11 a12 a21 a22 : Int) :
   refine ⟨?_, ?_⟩
   · simp [interpDet, interpMat11, interpMat12, interpMat21, interpMat22]
   · simp [interpDet, interpMat11, interpMat12, interpMat21, interpMat22]
-    ring
+    have hmul (x y : Int) : (4 * x) * (4 * y) = 16 * (x * y) := by
+      rw [Int.mul_assoc, Int.mul_left_comm x 4 y, ← Int.mul_assoc]
+      have : (4 : Int) * 4 = 16 := by decide
+      rw [this]
+    rw [hmul a11 a22, hmul a12 a21, ← Int.mul_sub]
 
 theorem shear_interp_preserves_area (k s : Int) :
     interpDet k 1 s 0 1 = 16 := by
@@ -132,21 +148,25 @@ theorem scaling_interp_orientation_preserving (k p q : Int)
     0 < interpDet k p 0 0 q := by
   have hp' : 0 < p := by omega
   have hq' : 0 < q := by omega
-  simp only [interpDet, interpMat11, interpMat12, interpMat21, interpMat22]
+  simp only [interpDet, interpMat11, interpMat12, interpMat21, interpMat22, Int.mul_zero,
+    Int.sub_zero]
+  have split (t : Int) : (4 - k) + k * t = 4 + k * (t - 1) := by
+    rw [Int.mul_sub, Int.mul_one]
+    omega
+  have pos (t : Int) (ht : 1 ≤ t) : 0 < 4 + k * (t - 1) := by
+    have knn : 0 ≤ k * (t - 1) := Int.mul_nonneg hk0 (by omega)
+    have h4 : (0 : Int) < 4 := by decide
+    have hlt : 0 + k * (t - 1) < 4 + k * (t - 1) := Int.add_lt_add_right h4 _
+    have hle : 0 ≤ 0 + k * (t - 1) := by
+      rw [Int.zero_add]
+      exact knn
+    exact Int.lt_of_le_of_lt hle hlt
   have h11 : 0 < (4 - k) + k * p := by
-    rcases Int.lt_or_le k 4 with hk | hk
-    · have : 0 ≤ k * (p - 1) := Int.mul_nonneg hk0 (by omega)
-      omega
-    · have hk4 : k = 4 := by omega
-      subst hk4
-      omega
+    rw [split p]
+    exact pos p hp
   have h22 : 0 < (4 - k) + k * q := by
-    rcases Int.lt_or_le k 4 with hk | hk
-    · have : 0 ≤ k * (q - 1) := Int.mul_nonneg hk0 (by omega)
-      omega
-    · have hk4 : k = 4 := by omega
-      subst hk4
-      omega
+    rw [split q]
+    exact pos q hq
   exact Int.mul_pos h11 h22
 
 end MathOfBiology.Loop_242
